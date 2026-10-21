@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "xcode": {
+    "version": "27.1",
+    "build": "27A9275",
+    "swift": "6.4"
+  },
+  "java": {
+    "version": "17.0.20.1+1",
+    "artifacts": {
+      "mac-arm64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.20.1_1.tar.gz",
+        "sha256": "196d13ba5f10414bef7f6a05a9b3f00edacb18ebacef2b99485db9e2ee18f0e8"
+      },
+      "mac-x64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_mac_hotspot_17.0.20.1_1.tar.gz",
+        "sha256": "c01975da12ed4235250ff891fe8bba73a9e73037d444b269c9d0922b5dbc8e0a"
+      },
+      "windows-x64": {
+        "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_windows_hotspot_17.0.20.1_1.zip",
+        "sha256": "e53a79c3c3d86865bd7e787903884331068e71321714ffd44f145785affc7cb0"
+      }
+    }
+  },
+  "android": {
+    "api": 35,
+    "platformRevision": "2",
+    "buildTools": "35.0.0",
+    "platformTools": "37.0.1",
+    "artifacts": {
+      "platform": {
+        "url": "https://dl.google.com/android/repository/platform-35_r02.zip",
+        "sha256": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0"
+      },
+      "buildTools": {
+        "url": "https://dl.google.com/android/repository/build-tools_r35_macosx.zip",
+        "sha256": "530cdbd1ec315e1477624d7ed2f0f2962108d69f36eddba5894cef9ea2cedb48"
+      },
+      "platformTools": {
+        "url": "https://dl.google.com/android/repository/platform-tools-latest-darwin.zip",
+        "sha256": "ee39ad5967e95c2a07f04dbcbde96b1a0c916ba376096db5d2f498b7727a5d1d"
+      },
+      "platformToolsWindows": {
+        "url": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+        "sha256": "45f4d63113e895ebde0c90f194099a4676b6ac653bd28d54314a9e022bbc1a99"
+      }
+    }
+  },
+  "dependencies": {
+    "zxing": {
+      "version": "3.5.3",
+      "url": "https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar",
+      "sha256": "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
+    },
+    "json": {
+      "version": "20240303",
+      "url": "https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar",
+      "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+    }
+  }
+}

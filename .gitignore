@@ -1,0 +1,30 @@
+# Build output and release artifacts
+Android/build/
+Desktop/build/
+dist/
+audits/
+
+# Local build scratch and tool state (unanchored: matches any directory level)
+.build/
+.omo/
+.swiftpm/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Signing material, keys and credentials. Never commit these.
+Android/signing/
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision

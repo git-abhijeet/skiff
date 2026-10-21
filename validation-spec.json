@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "automated": [
+    "android-source-compilation",
+    "android-protocol-fixture",
+    "android-app-apk",
+    "android-smoke-apk",
+    "desktop-runtime",
+    "desktop-protocol-integration",
+    "desktop-peer-edge-cases",
+    "swift-tests",
+    "workspace-routing-regression",
+    "external-format-policy-tests",
+    "mac-universal-package-structure",
+    "windows-x64-package-structure"
+  ],
+  "hardware": [
+    "samsung-android-usb-and-wifi",
+    "external-drive-verified-usb",
+    "external-drive-local-copy",
+    "mac-local-copy-visual-qa",
+    "mac-unified-workspace-visual-qa",
+    "external-format-on-disposable-media",
+    "qr-camera",
+    "hotspot-switching",
+    "windows-10-11-execution",
+    "intel-mac-execution",
+    "two-mac-direct-cable"
+  ]
+}
