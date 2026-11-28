@@ -3,10 +3,10 @@ set -euo pipefail
 
 project_dir="$(cd "$(dirname "$0")" && pwd)"
 java_home="${JAVA_HOME:-$(/usr/libexec/java_home -v 17 2>/dev/null || true)}"
-android_tools="${PHONEBRIDGE_ANDROID_TOOLS:-}"
-external_volume="${PHONEBRIDGE_REAL_EXTERNAL_VOLUME:-}"
-adb="${PHONEBRIDGE_REAL_ADB:-}"
-serial="${PHONEBRIDGE_REAL_SERIAL:-}"
+android_tools="${SKIFF_ANDROID_TOOLS:-}"
+external_volume="${SKIFF_REAL_EXTERNAL_VOLUME:-}"
+adb="${SKIFF_REAL_ADB:-}"
+serial="${SKIFF_REAL_SERIAL:-}"
 
 fail() {
     echo "ERROR: $*" >&2
@@ -33,30 +33,30 @@ PY
 if [ -z "$adb" ]; then
     adb="$(command -v adb || true)"
 fi
-if [ -z "$adb" ] && [ -x "$HOME/Library/Application Support/PhoneBridge/Developer/platform-tools/adb" ]; then
-    adb="$HOME/Library/Application Support/PhoneBridge/Developer/platform-tools/adb"
+if [ -z "$adb" ] && [ -x "$HOME/Library/Application Support/Skiff/Developer/platform-tools/adb" ]; then
+    adb="$HOME/Library/Application Support/Skiff/Developer/platform-tools/adb"
 fi
 
-[ -x "$adb" ] || fail "Set PHONEBRIDGE_REAL_ADB to Google Platform Tools adb."
+[ -x "$adb" ] || fail "Set SKIFF_REAL_ADB to Google Platform Tools adb."
 [ -x "$java_home/bin/java" ] || fail "Set JAVA_HOME to JDK 17."
-[ -n "$android_tools" ] || fail "Set PHONEBRIDGE_ANDROID_TOOLS to the verified Android tools directory."
-[ -d "$external_volume" ] && [ -w "$external_volume" ] || fail "Set PHONEBRIDGE_REAL_EXTERNAL_VOLUME to a writable disposable test location on the external drive."
+[ -n "$android_tools" ] || fail "Set SKIFF_ANDROID_TOOLS to the verified Android tools directory."
+[ -d "$external_volume" ] && [ -w "$external_volume" ] || fail "Set SKIFF_REAL_EXTERNAL_VOLUME to a writable disposable test location on the external drive."
 [ -x "$project_dir/Desktop/build/runtime/bin/java" ] &&
-    [ -f "$project_dir/Desktop/build/PhoneBridge-Peer.jar" ] ||
+    [ -f "$project_dir/Desktop/build/Skiff-Peer.jar" ] ||
     fail "Run bash verify.sh first to build the desktop peer runtime."
 
 if [ -z "$serial" ]; then
     mapfile_output="$("$adb" devices | awk 'NR>1 && $2=="device" {print $1}')"
     [ "$(printf '%s\n' "$mapfile_output" | awk 'NF {count++} END {print count+0}')" -eq 1 ] ||
-        fail "Connect and authorize exactly one Android device, or set PHONEBRIDGE_REAL_SERIAL."
+        fail "Connect and authorize exactly one Android device, or set SKIFF_REAL_SERIAL."
     serial="$(printf '%s\n' "$mapfile_output" | awk 'NF {print; exit}')"
 fi
 "$adb" -s "$serial" get-state | grep -qx device || fail "Android device $serial is not authorized."
 
-work="$(mktemp -d /private/tmp/phonebridge-hardware.XXXXXX)"
-volume_work="$external_volume/.phonebridge-hardware-test-$(uuidgen)"
-clone_package="local.personal.phonebridge.hardwaretest"
-test_package="local.personal.phonebridge.smoketest"
+work="$(mktemp -d /private/tmp/skiff-hardware.XXXXXX)"
+volume_work="$external_volume/.skiff-hardware-test-$(uuidgen)"
+clone_package="local.personal.skiff.hardwaretest"
+test_package="local.personal.skiff.smoketest"
 server_pid=""
 server_input_open=false
 
@@ -106,12 +106,12 @@ app = Path(sys.argv[1])
 test = Path(sys.argv[2])
 package = sys.argv[3]
 text = app.read_text()
-text = text.replace('package="local.personal.phonebridge"', f'package="{package}"', 1)
+text = text.replace('package="local.personal.skiff"', f'package="{package}"', 1)
 for component in ("BridgeService", "RemoteFilesActivity", "ScanLaptopActivity", "MainActivity"):
-    text = text.replace(f'android:name=".{component}"', f'android:name="local.personal.phonebridge.{component}"')
+    text = text.replace(f'android:name=".{component}"', f'android:name="local.personal.skiff.{component}"')
 app.write_text(text)
 test.write_text(test.read_text().replace(
-    'android:targetPackage="local.personal.phonebridge"',
+    'android:targetPackage="local.personal.skiff"',
     f'android:targetPackage="{package}"'
 ))
 PY
@@ -121,7 +121,7 @@ bash "$work/Android/build.sh" "$android_tools" "$java_home"
 bash "$work/Android/test-apk-build.sh" "$android_tools" "$java_home"
 
 echo "Installing isolated packages on $serial"
-run_with_timeout 120 "$adb" -s "$serial" install -r "$work/dist/PhoneBridge-Android.apk"
+run_with_timeout 120 "$adb" -s "$serial" install -r "$work/dist/Skiff-Android.apk"
 run_with_timeout 120 "$adb" -s "$serial" install -r "$work/Android/build/smoke/test.apk"
 "$adb" -s "$serial" shell appops set "$clone_package" MANAGE_EXTERNAL_STORAGE allow
 "$adb" -s "$serial" shell pm grant "$clone_package" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
@@ -131,7 +131,7 @@ mkfifo "$work/server.stdin"
 exec 9<>"$work/server.stdin"
 server_input_open=true
 "$project_dir/Desktop/build/runtime/bin/java" \
-    -jar "$project_dir/Desktop/build/PhoneBridge-Peer.jar" \
+    -jar "$project_dir/Desktop/build/Skiff-Peer.jar" \
     serve "$volume_work/shared" "$work/peer-identity" \
     <"$work/server.stdin" >"$work/server.out" 2>"$work/server.err" &
 server_pid=$!
@@ -180,7 +180,7 @@ PY
 echo "Running Android lifecycle, authorization, pinned-TLS, and two-way transfer tests"
 case "$desktop_link" in *"'"*) fail "Pairing link contains an unsupported quote.";; esac
 quoted_link="'$desktop_link'"
-remote_command="am instrument -w -r -e desktop $quoted_link $test_package/local.personal.phonebridge.CompanionSmokeTest"
+remote_command="am instrument -w -r -e desktop $quoted_link $test_package/local.personal.skiff.CompanionSmokeTest"
 run_with_timeout 300 "$adb" -s "$serial" shell "$remote_command" >"$work/instrumentation.out"
 cat "$work/instrumentation.out"
 grep -q 'INSTRUMENTATION_CODE: -1' "$work/instrumentation.out" ||
@@ -198,10 +198,10 @@ if not copied.is_file() or copied.read_bytes() != bytes((1, 2, 3, 4, 5)):
 PY
 
 echo "Running real USB progress, speed, and external-volume integrity tests"
-export PHONEBRIDGE_REAL_ADB="$adb"
-export PHONEBRIDGE_REAL_SERIAL="$serial"
-export PHONEBRIDGE_REAL_EXTERNAL_VOLUME="$volume_work"
-export PHONEBRIDGE_LOCAL_TEST_VOLUME="$volume_work"
+export SKIFF_REAL_ADB="$adb"
+export SKIFF_REAL_SERIAL="$serial"
+export SKIFF_REAL_EXTERNAL_VOLUME="$volume_work"
+export SKIFF_LOCAL_TEST_VOLUME="$volume_work"
 run_with_timeout 600 swift test \
     --package-path "$project_dir" \
     --scratch-path "$work/swift" \

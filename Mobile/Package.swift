@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "PhoneBridgeMobile",
+    name: "SkiffMobile",
     platforms: [.iOS(.v16), .macOS(.v14)],
-    products: [.library(name: "PhoneBridgeMobileCore", targets: ["PhoneBridgeMobileCore"])],
+    products: [.library(name: "SkiffMobileCore", targets: ["SkiffMobileCore"])],
     targets: [
-        .target(name: "PhoneBridgeMobileCore"),
-        .testTarget(name: "PhoneBridgeMobileCoreTests", dependencies: ["PhoneBridgeMobileCore"])
+        .target(name: "SkiffMobileCore"),
+        .testTarget(name: "SkiffMobileCoreTests", dependencies: ["SkiffMobileCore"])
     ]
 )

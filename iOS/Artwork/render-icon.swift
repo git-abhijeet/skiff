@@ -1,4 +1,4 @@
-// Renders the editable Ferry SVG source into an opaque RGB PNG.
+// Renders the editable Skiff SVG source into an opaque RGB PNG.
 //
 //   swift iOS/Artwork/render-icon.swift <input.svg> <output.png> [pixelSize]
 //

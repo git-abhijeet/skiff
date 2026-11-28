@@ -60,7 +60,7 @@ final class CameraController: UIViewController {
 
 final class CameraEngine: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchecked Sendable {
     let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "PhoneBridge.camera")
+    private let queue = DispatchQueue(label: "Skiff.camera")
     private var stopped = false
     private var delivered = false
     private var callback: (@Sendable (Result<String, Error>) -> Void)?

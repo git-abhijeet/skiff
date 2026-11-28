@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Skiff app icon - original artwork for this project.
+
+  A sheet of paper with a folded corner rides a skiff hull across open water:
+  the app carries a file from one phone to the other. Drawn as plain vector
+  geometry so it stays editable and reproducible. No traced logo, no stock
+  glyph, no emoji, no lettering.
+
+  Shape notes, because they are what make or break this at icon size:
+    - the keel runs flat through the middle and curves only at the ends,
+      which is what separates a ship from a bowl;
+    - the deck rises towards the bow and the stem overhangs the forefoot,
+      while the stern is cut back almost straight, so the vessel has a
+      direction without anyone drawing an arrow;
+    - the waterline is one continuous line passing behind the hull, so the
+      vessel sits in the water instead of on top of it;
+    - the paper sits aft, leaving the foredeck open ahead of it;
+    - the vessel fills the safe box, because this is read at 60pt far more
+      often than at 1024.
+
+  Authoring rules live in DESIGN.md ("Skiff Brand & Icon"). The short version:
+  1024 square, full bleed, square corners (iOS applies its own mask), no
+  transparency, citrus appears exactly twice, and nothing smaller than 40 units
+  is allowed to carry meaning.
+
+  Render with:  swift iOS/Artwork/render-icon.swift \
+                      iOS/Artwork/skiff-icon.svg <output.png> 1024
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Light above, water below, in one continuous field. -->
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E5165"/>
+      <stop offset="0.44" stop-color="#083B4B"/>
+      <stop offset="1" stop-color="#04202A"/>
+    </linearGradient>
+
+    <!-- Low sun ahead of the bow; atmosphere only, never an outline. -->
+    <radialGradient id="warmth" cx="780" cy="220" r="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6B055" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#F6B055" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Separates the vessel from the field without a stroke or a shadow. -->
+    <radialGradient id="lift" cx="490" cy="420" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7F1E4" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#F7F1E4" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="hullTone" x1="0" y1="452" x2="0" y2="698" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBF7EE"/>
+      <stop offset="1" stop-color="#E4D9C4"/>
+    </linearGradient>
+
+    <!-- The paper ends on almost exactly the hull's top tone, so where the two
+         overlap on the deck they read as one ivory mass with no seam. -->
+    <linearGradient id="pageTone" x1="0" y1="226" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#FAF6EC"/>
+    </linearGradient>
+
+    <linearGradient id="foldTone" x1="482" y1="226" x2="568" y2="312" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8B65F"/>
+      <stop offset="1" stop-color="#DB8822"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Field -->
+  <rect width="1024" height="1024" fill="url(#ocean)"/>
+  <rect width="1024" height="1024" fill="url(#warmth)"/>
+  <rect width="1024" height="1024" fill="url(#lift)"/>
+
+  <!-- Open water. The first line is the surface itself: it runs the whole
+       width behind the hull and reappears fore and aft. -->
+  <g stroke="#F7F1E4" stroke-linecap="round" fill="none">
+    <path d="M 60 666 H 964" stroke-width="22" stroke-opacity="0.20"/>
+    <path d="M 404 736 H 836" stroke-width="17" stroke-opacity="0.12"/>
+    <path d="M 214 790 H 556" stroke-width="14" stroke-opacity="0.07"/>
+  </g>
+
+  <!-- Citrus accent 1 of 2: a waterline stripe laid along the keel and drawn
+       behind the hull, so only its lower edge shows. -->
+  <path d="M 776 662 C 646 700 376 698 256 664"
+        stroke="#F2A33C" stroke-width="44" stroke-linecap="round" fill="none"/>
+
+  <!-- Hull -->
+  <path d="M 196 496
+           L 878 452
+           C 908 556 864 634 762 674
+           C 636 698 376 696 256 664
+           Z"
+        fill="url(#hullTone)"/>
+
+  <!-- The cargo: one sheet of paper, corner turned. -->
+  <path d="M 268 226 H 482 L 568 312 V 512 H 268 Z" fill="url(#pageTone)"/>
+  <!-- Citrus accent 2 of 2: the turned corner that marks it as a file. -->
+  <path d="M 482 226 L 568 312 H 482 Z" fill="url(#foldTone)"/>
+</svg>

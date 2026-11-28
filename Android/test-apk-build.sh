@@ -18,4 +18,4 @@ with zipfile.ZipFile(p/'unsigned.apk','a') as z:
  for f in (p/'dex').glob('*.dex'):z.write(f,f.name)
 PY
 "$android_tools/android-15/zipalign" -f 4 "$build_dir/unsigned.apk" "$build_dir/aligned.apk"
-"$java_dir/bin/java" -jar "$android_tools/android-15/lib/apksigner.jar" sign --ks "$project_dir/signing/phonebridge.jks" --ks-pass "file:$project_dir/signing/password" --out "$build_dir/test.apk" "$build_dir/aligned.apk"
+"$java_dir/bin/java" -jar "$android_tools/android-15/lib/apksigner.jar" sign --ks "$project_dir/signing/skiff.jks" --ks-pass "file:$project_dir/signing/password" --out "$build_dir/test.apk" "$build_dir/aligned.apk"

@@ -1,7 +1,7 @@
 import Foundation
 import CoreTransferable
 import UniformTypeIdentifiers
-import PhoneBridgeMobileCore
+import SkiffMobileCore
 
 struct ImportedMedia: Transferable {
     let url: URL
@@ -32,7 +32,7 @@ enum ImportStore {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
         let id = UUID().uuidString
-        let folder = outbox.appendingPathComponent(".phonebridge-import-" + id, isDirectory: true)
+        let folder = outbox.appendingPathComponent(".skiff-import-" + id, isDirectory: true)
         let published = outbox.appendingPathComponent(id, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         do {

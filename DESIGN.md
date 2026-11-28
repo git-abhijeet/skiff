@@ -1,4 +1,4 @@
-# PhoneBridge Native Design System
+# Skiff Native Design System
 
 ## 1. Atmosphere & Identity
 A native macOS file utility. Preserve the existing two-pane structure, clear
@@ -84,11 +84,11 @@ be reported, never marked passed. No new accessibility debt is accepted here.
 ## iPhone Development Companion
 Use native NavigationStack, List sections, buttons, PhotosPicker and Files
 importer; inherit iOS appearance and Dynamic Type. The app presents itself as
-Ferry. A single remote browser
+Skiff. A single remote browser
 shows the paired device, storage choice, current folder, selectable files and
 explicit Receive selected / Send imported files actions. Folder taps navigate;
 file taps only change selection. Incoming files live under On My iPhone /
-Ferry / Received and expose native ShareLink actions. Pairing accepts
+Skiff / Received and expose native ShareLink actions. Pairing accepts
 QR or pasted private links; never expose the bearer token after connection.
 Show scanning/copying/verifying separately, with cancellation and verified
 completion. Explain that both apps must stay in the foreground. No simulated
@@ -96,13 +96,11 @@ nearby devices, AirDrop branding, throughput promises or full-migration claims.
 Device-sized visual and permission QA remain blocked without an iPhone or
 working Simulator; compilation alone is not visual validation.
 
-## Ferry Brand & Icon
-The iPhone companion is presented as **Ferry**. The name is user-facing only:
-`CFBundleName`/`CFBundleDisplayName`, the navigation title and the Files-app
-folder wording change; `PRODUCT_NAME`, the executable, bundle identifier,
-`phonebridge` URL scheme, target/module names and the app-owned Outbox,
-Received and Recovery folder paths do not. Android-facing instruction text
-still names the Android PhoneBridge app, because that is the app the user taps.
+## Skiff Brand & Icon
+Every app is presented as **Skiff**, and the name runs through the internals
+too: display names, `PRODUCT_NAME`, executables, bundle identifiers, the Android
+package, the `skiff` URL scheme and target/module names. The app-owned Outbox,
+Received and Recovery folder paths are unchanged.
 
 **Palette.** Ocean is the field: `#0E5165` surface, `#083B4B` body, `#04202A`
 depth, composed as one vertical gradient so the icon reads as light above and
@@ -120,7 +118,7 @@ an opaque 8-bit sRGB PNG with no alpha channel. The mark stays inside a centred
 drop shadows, strokes or accent outlines.
 
 **Imagery.** Original vector artwork only: a sheet of paper, corner folded,
-riding a ferry hull that points forward across water. It carries no letters,
+riding a skiff hull that points forward across water. It carries no letters,
 no emoji, no system glyph, no third-party logo and no folder-plus-arrows
 mashup. The silhouette is two ivory masses (hull and page), so the icon is
 identifiable as a ship carrying a file before any detail resolves.
@@ -131,9 +129,63 @@ rendition, not at 1024. No feature carries meaning below 40px at 1024 scale
 the page fold and water lines are allowed to dissolve into tone at small size
 without changing what the icon is. Every change is reviewed at both sizes.
 
-**Source and validation limits.** `iOS/Artwork/ferry-icon.svg` is the editable
+**Source and validation limits.** `iOS/Artwork/skiff-icon.svg` is the editable
 original; `iOS/Artwork/render-icon.swift` rasterises it with the system Swift
 toolchain and WebKit, so the PNG is always reproducible from the vector. Icon
 review here is limited to inspecting the rendered PNG at full and reduced size.
 Home-screen appearance under the real iOS mask, Dark/Tinted icon variants, and
 on-device legibility are unverified and must not be reported as passed.
+
+## Skiff README Hero Banner
+`docs/artwork/skiff-hero.svg` is the repository header. It is a **separate mark
+from the app icon**, not a rectangular crop of it, and it does not reuse the
+icon's hull. The icon contract above is unchanged by this section.
+
+**Geometry.** 1280x480, `viewBox` plus matching `width`/`height` so the
+intrinsic ratio survives, full bleed, square corners, served through one
+`<img width="100%">`. The composition is deliberately asymmetric: the wordmark
+holds the upper left, the illustration rises to the right, the top-right corner
+notch stays open sky, and the lower-left water is left empty. The wordmark cap
+line and the illustration's highest point share one top line.
+
+**Palette.** The icon palette, unchanged. `#0E5165` / `#083B4B` / `#04202A`
+ocean as one vertical field; `#F7F1E4` ivory, ramping `#FFFDF8` to `#E4D9C4`, as
+the only light; citrus with **exactly two appearances** - the transfer wake
+(`#F2A33C`, faded to nothing at its trailing tip) and the turned page corner
+(`#F8B65F` to `#DB8822`). Citrus is never an outline, a border or a second
+field. Water is ivory at 6-16% alpha, the recessed sheet is ivory at 52-80%
+alpha, and a 22%-opacity `#F6B055` radial sits ahead of the sheets as sky. No
+colour outside this set is introduced.
+
+**Wordmark.** "Skiff" is original vector geometry, not type: a monoline
+geometric grotesque drawn as stroked skeletons, 27-unit stroke on a 150-unit
+cap height and a 96-unit x-height, with a two-bowl `S`, a `k` whose arm and leg
+meet off the stem, and an `ff` pair whose hooks reach right like sails and share
+one crossbar. **No font is named, loaded or embedded**, so the wordmark has no
+font fallback dependency. The word must stay legible when the full banner is
+scaled to about 327px wide - a 38px cap height, roughly a 140px word, with the
+gap between the `i` and its dot remaining about 4px.
+
+**Imagery.** Two folded sheets of paper crossing open water to the right, the
+nearer one with its corner turned, above a tapering citrus wake. Dimension comes
+from gradients, one offset recessed sheet, one shaded bottom-edge plane and two
+abstract ruling lines on the near sheet - never from drop shadows, strokes or
+accent outlines. The sheet carries no letterforms, no emoji, no system glyph and
+no third-party logo. No SaaS card grid, no glow slab, no purple.
+
+**Fine print lives in Markdown, not in the image.** The tagline "Your files.
+Kept local." and every platform qualifier stay live README text, so they reflow
+and stay readable on a phone and never claim more than the Status table does.
+The banner carries the wordmark, so the README has no competing `# Skiff`
+heading.
+
+**Safety and portability.** Self-contained standard SVG only: no script, no
+`foreignObject`, no remote or `data:` `href`, no embedded font or raster, no CSS
+`<style>` block, no animation and no tracking pixel, so nothing is fetched when
+the banner renders. `role="img"` with `aria-labelledby` pointing at a `<title>`
+of "Skiff" and a `<desc>` describing the scene; the README `<img>` repeats a
+meaningful `alt`. Review here is limited to inspecting the SVG at full width and
+at ~327px, plus a **local GitHub-style Markdown preview** rendered at 1280px and
+375px in light and dark. That preview is not a live github.com render: GitHub's
+own page chrome, its SVG sanitiser and its dark-theme handling are unverified
+and must not be reported as passed from this file alone.

@@ -1,4 +1,4 @@
-package local.personal.phonebridge;
+package local.personal.skiff;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -34,7 +34,7 @@ public final class PeerEdgeCases {
     }
 
     public static void main(String[] arguments) throws Exception {
-        Path base = Files.createTempDirectory("phonebridge-edge-tests-");
+        Path base = Files.createTempDirectory("skiff-edge-tests-");
         try {
             largeTransferWithServerDrops(base);
             filenameRoundTrips(base);
@@ -140,7 +140,7 @@ public final class PeerEdgeCases {
             }
             Path partial;
             try (Stream<Path> paths = Files.list(base)) {
-                partial = paths.filter(path -> path.getFileName().toString().startsWith(".phonebridge-")
+                partial = paths.filter(path -> path.getFileName().toString().startsWith(".skiff-")
                         && path.getFileName().toString().endsWith(".partial")).findFirst()
                         .orElseThrow(() -> new AssertionError("Interrupted download lost its partial fixture"));
             }

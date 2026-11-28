@@ -1,23 +1,23 @@
 #!/bin/bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-derived="/private/tmp/phonebridge-ios-device"
-test_log="$(mktemp /private/tmp/phonebridge-mobile-tests.XXXXXX)"
+derived="/private/tmp/skiff-ios-device"
+test_log="$(mktemp /private/tmp/skiff-mobile-tests.XXXXXX)"
 trap 'rm -f "$test_log"' EXIT
 
-[ -x "$root/Desktop/build/runtime/bin/java" ] && [ -f "$root/Desktop/build/PhoneBridge-Peer.jar" ] || {
+[ -x "$root/Desktop/build/runtime/bin/java" ] && [ -f "$root/Desktop/build/Skiff-Peer.jar" ] || {
     echo "Run the main verify.sh first to build the shared TLS server fixture." >&2
     exit 1
 }
-swift test --package-path "$root/Mobile" --scratch-path /private/tmp/phonebridge-mobile-tests 2>&1 | tee "$test_log"
-xcodebuild -project "$root/iOS/PhoneBridge.xcodeproj" -scheme PhoneBridgeMobile \
+swift test --package-path "$root/Mobile" --scratch-path /private/tmp/skiff-mobile-tests 2>&1 | tee "$test_log"
+xcodebuild -project "$root/iOS/Skiff.xcodeproj" -scheme SkiffMobile \
     -configuration Release -destination 'generic/platform=iOS' \
     -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
 
-source_app="$derived/Build/Products/Release-iphoneos/PhoneBridge.app"
-[ -x "$source_app/PhoneBridge" ] || { echo "The iOS executable is missing." >&2; exit 1; }
+source_app="$derived/Build/Products/Release-iphoneos/Skiff.app"
+[ -x "$source_app/Skiff" ] || { echo "The iOS executable is missing." >&2; exit 1; }
 mkdir -p "$root/dist"
-destination="$root/dist/PhoneBridge-iOS-unsigned.app"
+destination="$root/dist/Skiff-iOS-unsigned.app"
 rm -rf "$destination"
 ditto "$source_app" "$destination"
 python3 - "$root" "$destination" "$test_log" <<'PY'
@@ -48,7 +48,7 @@ report = {
     "deviceReady": False,
     "protocolTests": {"status": "pass", "count": int(summaries[-1]), "surface": "macOS client against real shared Java TLS server over loopback"},
     "deviceCompilation": "pass",
-    "executableSha256": hashlib.sha256((app / "PhoneBridge").read_bytes()).hexdigest(),
+    "executableSha256": hashlib.sha256((app / "Skiff").read_bytes()).hexdigest(),
     "notRun": ["iPhone installation/signing", "iOS permissions and visual UI", "QR camera", "Photos/Files provider integration on device", "physical Android-iPhone transfers", "phone hotspot interoperability", "iPhone throughput or AirDrop comparison"]
 }
 (root / "dist/Validation-iOS.json").write_text(json.dumps(report, indent=2) + "\n")

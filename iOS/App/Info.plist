@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-    <key>CFBundleName</key><string>Ferry</string>
-    <key>CFBundleDisplayName</key><string>Ferry</string>
+    <key>CFBundleName</key><string>Skiff</string>
+    <key>CFBundleDisplayName</key><string>Skiff</string>
     <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -10,7 +10,7 @@
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>LSRequiresIPhoneOS</key><true/>
     <key>NSLocalNetworkUsageDescription</key><string>Transfer the files you choose directly with your paired Android phone on the local Wi-Fi network.</string>
-    <key>NSCameraUsageDescription</key><string>Scan the private PhoneBridge pairing QR displayed on your Android phone.</string>
+    <key>NSCameraUsageDescription</key><string>Scan the private Skiff pairing QR displayed on your Android phone.</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>Save a received photo or video to your library when you choose that action in the share sheet.</string>
     <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
     <key>UIFileSharingEnabled</key><true/>
@@ -18,8 +18,8 @@
     <key>UILaunchScreen</key><dict/>
     <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
     <key>CFBundleURLTypes</key><array><dict>
-        <key>CFBundleURLName</key><string>PhoneBridge pairing</string>
-        <key>CFBundleURLSchemes</key><array><string>phonebridge</string></array>
+        <key>CFBundleURLName</key><string>Skiff pairing</string>
+        <key>CFBundleURLSchemes</key><array><string>skiff</string></array>
     </dict></array>
     <key>UISupportedInterfaceOrientations</key><array>
         <string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string>

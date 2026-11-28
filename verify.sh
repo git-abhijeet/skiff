@@ -3,10 +3,10 @@ set -euo pipefail
 
 project_dir="$(cd "$(dirname "$0")" && pwd)"
 java_home="${JAVA_HOME:-}"
-android_tools="${PHONEBRIDGE_ANDROID_TOOLS:-}"
-java_mac_x64="${PHONEBRIDGE_JAVA_MAC_X64:-}"
-java_windows_x64="${PHONEBRIDGE_JAVA_WINDOWS_X64:-}"
-results="$(mktemp /private/tmp/phonebridge-validation.XXXXXX)"
+android_tools="${SKIFF_ANDROID_TOOLS:-}"
+java_mac_x64="${SKIFF_JAVA_MAC_X64:-}"
+java_windows_x64="${SKIFF_JAVA_WINDOWS_X64:-}"
+results="$(mktemp /private/tmp/skiff-validation.XXXXXX)"
 
 fail() {
     echo "ERROR: $*" >&2
@@ -28,9 +28,9 @@ case "$java_version" in
     *) fail "Java 17 is required; found ${java_version:-unknown}." ;;
 esac
 
-[ -n "$android_tools" ] || fail "Set PHONEBRIDGE_ANDROID_TOOLS to the verified Android tools directory."
-[ -d "$java_mac_x64/jmods" ] || fail "Set PHONEBRIDGE_JAVA_MAC_X64 to the locked Intel Mac JDK 17 home."
-[ -d "$java_windows_x64/jmods" ] || fail "Set PHONEBRIDGE_JAVA_WINDOWS_X64 to the locked Windows x64 JDK 17 home."
+[ -n "$android_tools" ] || fail "Set SKIFF_ANDROID_TOOLS to the verified Android tools directory."
+[ -d "$java_mac_x64/jmods" ] || fail "Set SKIFF_JAVA_MAC_X64 to the locked Intel Mac JDK 17 home."
+[ -d "$java_windows_x64/jmods" ] || fail "Set SKIFF_JAVA_WINDOWS_X64 to the locked Windows x64 JDK 17 home."
 for required in \
     android-35/android.jar \
     android-15/aapt2 \
@@ -48,7 +48,7 @@ python3 "$project_dir/toolchain.py" verify \
     "$java_mac_x64" \
     "$java_windows_x64"
 
-android_classes="/private/tmp/phonebridge-verify-android"
+android_classes="/private/tmp/skiff-verify-android"
 rm -rf "$android_classes"
 mkdir -p "$android_classes"
 trap 'rm -rf "$android_classes" "$results"' EXIT
@@ -57,7 +57,7 @@ echo "Android source compilation"
 "$java_home/bin/javac" --release 8 \
     -cp "$android_tools/android-35/android.jar:$android_tools/zxing.jar" \
     -d "$android_classes" \
-    "$project_dir"/Android/src/local/personal/phonebridge/*.java
+    "$project_dir"/Android/src/local/personal/skiff/*.java
 "$java_home/bin/javac" --release 8 \
     -cp "$android_tools/android-35/android.jar:$android_classes" \
     -d "$android_classes" \
@@ -71,7 +71,7 @@ passed android-protocol-fixture
 echo "Android APK builds"
 bash "$project_dir/Android/build.sh" "$android_tools" "$java_home"
 bash "$project_dir/Android/test-apk-build.sh" "$android_tools" "$java_home"
-unzip -tq "$project_dir/dist/PhoneBridge-Android.apk" >/dev/null
+unzip -tq "$project_dir/dist/Skiff-Android.apk" >/dev/null
 passed android-app-apk
 unzip -tq "$project_dir/Android/build/smoke/test.apk" >/dev/null
 passed android-smoke-apk
@@ -85,33 +85,33 @@ test_classes="$project_dir/Desktop/build/test-classes"
 rm -rf "$test_classes"
 mkdir -p "$test_classes"
 "$java_home/bin/javac" --release 17 \
-    -cp "$project_dir/Desktop/build/PhoneBridge-Peer.jar" \
+    -cp "$project_dir/Desktop/build/Skiff-Peer.jar" \
     -d "$test_classes" \
     "$project_dir/Desktop/tests/PeerIntegration.java" \
     "$project_dir/Desktop/tests/PeerEdgeCases.java"
 "$project_dir/Desktop/build/runtime/bin/java" \
-    -cp "$test_classes:$project_dir/Desktop/build/PhoneBridge-Peer.jar" \
-    local.personal.phonebridge.PeerIntegration
+    -cp "$test_classes:$project_dir/Desktop/build/Skiff-Peer.jar" \
+    local.personal.skiff.PeerIntegration
 passed desktop-protocol-integration
 
 echo "Desktop peer edge cases"
 "$project_dir/Desktop/build/runtime/bin/java" \
-    -cp "$test_classes:$project_dir/Desktop/build/PhoneBridge-Peer.jar" \
-    local.personal.phonebridge.PeerEdgeCases
+    -cp "$test_classes:$project_dir/Desktop/build/Skiff-Peer.jar" \
+    local.personal.skiff.PeerEdgeCases
 passed desktop-peer-edge-cases
 
 echo "Swift tests"
-export PHONEBRIDGE_TEST_JAVA="$java_home/bin/java"
-export PHONEBRIDGE_PEER_JAVA="$project_dir/Desktop/build/runtime/bin/java"
-export PHONEBRIDGE_PEER_JAR="$project_dir/Desktop/build/PhoneBridge-Peer.jar"
-swift test --package-path "$project_dir" --scratch-path /private/tmp/phonebridge-verify-swift
+export SKIFF_TEST_JAVA="$java_home/bin/java"
+export SKIFF_PEER_JAVA="$project_dir/Desktop/build/runtime/bin/java"
+export SKIFF_PEER_JAR="$project_dir/Desktop/build/Skiff-Peer.jar"
+swift test --package-path "$project_dir" --scratch-path /private/tmp/skiff-verify-swift
 passed swift-tests
 passed workspace-routing-regression
 passed external-format-policy-tests
 
 echo "Mac universal application package"
 bash "$project_dir/build-app.sh" "$android_tools"
-architectures="$(lipo -archs "$project_dir/dist/PhoneBridge.app/Contents/MacOS/PhoneBridge")"
+architectures="$(lipo -archs "$project_dir/dist/Skiff.app/Contents/MacOS/Skiff")"
 case " $architectures " in
     *" arm64 "*) ;;
     *) fail "Mac application is missing arm64: $architectures" ;;
@@ -120,15 +120,15 @@ case " $architectures " in
     *" x86_64 "*) ;;
     *) fail "Mac application is missing x86_64: $architectures" ;;
 esac
-file "$project_dir/dist/PhoneBridge.app/Contents/Resources/peer-runtime-x64/bin/java" | grep -q "x86_64" ||
+file "$project_dir/dist/Skiff.app/Contents/Resources/peer-runtime-x64/bin/java" | grep -q "x86_64" ||
     fail "Mac package does not contain an Intel peer runtime."
 passed mac-universal-package-structure
 
 echo "Windows x64 package"
 python3 "$project_dir/package-desktop.py"
-unzip -tq "$project_dir/dist/PhoneBridge-Windows-x64.zip" >/dev/null
-unzip -p "$project_dir/dist/PhoneBridge-Windows-x64.zip" \
-    PhoneBridge/platform-tools/adb.exe >/dev/null ||
+unzip -tq "$project_dir/dist/Skiff-Windows-x64.zip" >/dev/null
+unzip -p "$project_dir/dist/Skiff-Windows-x64.zip" \
+    Skiff/platform-tools/adb.exe >/dev/null ||
     fail "Windows package does not contain adb.exe."
 file "$project_dir/Desktop/build/runtime-windows-x64/bin/java.exe" | grep -Eqi "PE32\\+.*x86-64|PE32\\+.*x86_64" ||
     fail "Windows package does not contain an x64 runtime."

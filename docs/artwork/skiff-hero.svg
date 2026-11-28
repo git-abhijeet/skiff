@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Skiff README hero banner - original artwork for this project.
+
+  Two folded sheets of paper cross open water to the right, the nearer one with
+  its corner turned, over a citrus wake that tapers away behind them: files
+  being carried, locally, from one device to the next.
+
+  This is deliberately NOT the app icon in a rectangle. The icon is a hull
+  carrying a page, read at 60pt; this is a wordmark plus a transfer scene, read
+  at the top of a README. Shared palette, different mark.
+
+  Composition notes, because they are what keep it from going generic:
+    - the wordmark holds the upper left, the sheets rise to the right, and the
+      lower-left water is left empty on purpose; nothing is centred;
+    - the wordmark cap line (y=132) and the near sheet's highest point (y=130)
+      sit on one top line, which is the only alignment the two halves share;
+    - the fold removes the sheet's top-right corner, so the background shows
+      through the notch and the paper reads as a real folded plane;
+    - the wake is drawn behind both sheets and hugs the near sheet's lower
+      edge, so it belongs to the sheets rather than floating under them;
+    - "Skiff" is drawn geometry, not type - no font is named, loaded or
+      embedded, so this renders identically everywhere.
+
+  Wordmark metrics, because they are what make or break it at README width:
+    27-unit monoline, 150 cap height, 96 x-height, baseline 282. The stroke is
+    deliberately lighter than the icon's masses: a heavier line closes the gap
+    between the "i" and its dot, which is the one detail here that can actually
+    break. The dot sits on the cap line with a 16-unit gap above the stem,
+    which survives the scale down to a 327px-wide banner.
+
+  Authoring rules live in DESIGN.md ("Skiff README Hero Banner"). The short
+  version: 1280x480, ocean/ivory/citrus only, citrus appears exactly twice,
+  no fine print inside the image, and no external resource of any kind.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" width="1280" height="480"
+     role="img" aria-labelledby="skiffHeroTitle skiffHeroDesc">
+  <title id="skiffHeroTitle">Skiff</title>
+  <desc id="skiffHeroDesc">The Skiff wordmark in warm ivory on a deep ocean field. To its right, two folded sheets of paper cross the water towards the upper right, the nearer sheet showing a citrus-orange turned corner, trailing a citrus wake that fades away behind them.</desc>
+
+  <defs>
+    <!-- Light above, water below, in one continuous field. -->
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E5165"/>
+      <stop offset="0.46" stop-color="#083B4B"/>
+      <stop offset="1" stop-color="#04202A"/>
+    </linearGradient>
+
+    <!-- Low sun ahead of the sheets; atmosphere only, never an outline. -->
+    <radialGradient id="warmth" cx="1120" cy="90" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6B055" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#F6B055" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Separates the sheets from the field without a stroke or a shadow. -->
+    <radialGradient id="liftSheets" cx="990" cy="238" r="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7F1E4" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#F7F1E4" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- A quieter version of the same, so the wordmark is not sitting in a hole. -->
+    <radialGradient id="liftWord" cx="400" cy="226" r="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7F1E4" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#F7F1E4" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Lit from the upper right, like everything else here. -->
+    <linearGradient id="wordTone" x1="740" y1="120" x2="96" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#E4D9C4"/>
+    </linearGradient>
+
+    <linearGradient id="nearSheet" x1="1186" y1="120" x2="862" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="0.55" stop-color="#FAF6EC"/>
+      <stop offset="1" stop-color="#E4D9C4"/>
+    </linearGradient>
+
+    <!-- The sheet behind is the deep end of the same ivory ramp held back by
+         alpha, so the banner stays on three colours and gains no new hex. The
+         alpha has to stay high: let too much field through and it stops
+         reading as paper in shade and starts reading as a grey card. What is
+         left of the teal is distance, and distance is allowed to cool it. -->
+    <linearGradient id="farSheet" x1="1108" y1="164" x2="852" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E4D9C4" stop-opacity="0.80"/>
+      <stop offset="1" stop-color="#E4D9C4" stop-opacity="0.52"/>
+    </linearGradient>
+
+    <!-- Citrus accent 1 of 2: the wake, thick where it leaves the sheets and
+         gone by the time it reaches its tail. -->
+    <linearGradient id="wakeTone" x1="720" y1="354" x2="1172" y2="312" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2A33C" stop-opacity="0"/>
+      <stop offset="0.38" stop-color="#F2A33C" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#F2A33C" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Citrus accent 2 of 2: the turned corner that marks it as a file. -->
+    <linearGradient id="foldTone" x1="1065" y1="130" x2="1140" y2="212" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8B65F"/>
+      <stop offset="1" stop-color="#DB8822"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Field -->
+  <rect width="1280" height="480" fill="url(#ocean)"/>
+  <rect width="1280" height="480" fill="url(#warmth)"/>
+  <rect width="1280" height="480" fill="url(#liftSheets)"/>
+  <rect width="1280" height="480" fill="url(#liftWord)"/>
+
+  <!-- Open water. The surface itself runs the full width; the single shorter
+       line sits low and to the left, to answer the right-heavy illustration. -->
+  <g stroke="#F7F1E4" stroke-linecap="round" fill="none">
+    <path d="M 0 414 H 1280" stroke-width="10" stroke-opacity="0.16"/>
+    <path d="M 150 452 H 690" stroke-width="8" stroke-opacity="0.06"/>
+  </g>
+
+  <!-- The wordmark: drawn geometry, one 27-unit monoline, 150 cap height,
+       96 x-height, baseline 282. The S is the one double curve in the word;
+       the two f hooks reach right like sails and share a single crossbar,
+       so the word ends moving towards the sheets. -->
+  <g fill="none" stroke="url(#wordTone)" stroke-width="27"
+     stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M 212 160 C 198 150 182 146 162 146 C 134 146 112 157 112 178 C 112 199 132 204 162 207 C 194 210 214 218 214 238 C 214 259 190 268 162 268 C 140 268 122 263 108 251"/>
+    <path d="M 274 132 V 268"/>
+    <path d="M 352 178 L 276 237 M 318 204 L 360 268"/>
+    <path d="M 408 132 V 158 M 408 174 V 268"/>
+    <path d="M 470 268 V 187 C 470 146 489 146 510 146 H 536"/>
+    <path d="M 572 268 V 187 C 572 146 591 146 612 146 H 640"/>
+    <path d="M 444 185 H 620"/>
+  </g>
+
+  <!-- The sheet behind, offset down and left. It is the only thing giving the
+       scene a second plane, so it keeps crisp parallelogram edges instead of
+       dissolving into haze. The vertical offset is set by one constraint: its
+       top-right corner must fall BELOW the fold line, or it shows through the
+       notch and the near sheet's folded corner stops reading against the sky. -->
+  <path d="M 818 212 L 1108 164 L 1142 340 L 852 388 Z" fill="url(#farSheet)"/>
+
+  <!-- The wake, behind both sheets, hugging the near sheet's lower edge. Its
+       thick end stays tucked under that edge, so it reads as something the
+       sheets leave behind rather than as a shape parked beside them. -->
+  <path d="M 1172 300 C 1040 340 890 358 720 354 C 890 376 1050 364 1170 330 Z"
+        fill="url(#wakeTone)"/>
+
+  <!-- The near sheet. Its top-right corner is missing because it is folded
+       over, which is what the notch against the sky is for. -->
+  <path d="M 862 164 L 1065 130 L 1165 183 L 1186 292 L 896 340 Z" fill="url(#nearSheet)"/>
+
+  <!-- Two ruling lines, skewed with the sheet. Abstract: no letterforms. They
+       are allowed to dissolve into tone at small size. -->
+  <g stroke="#04202A" stroke-opacity="0.12" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M 911 257 L 1059 232"/>
+    <path d="M 916 286 L 1025 268"/>
+  </g>
+
+  <!-- One shaded plane along the lower edge, where the paper turns away from
+       the light. This is the depth; there are no drop shadows in this file. -->
+  <path d="M 896 340 L 1186 292 L 1182 270 L 892 318 Z" fill="#04202A" fill-opacity="0.13"/>
+
+  <!-- The turned corner itself. -->
+  <path d="M 1065 130 L 1102 210 L 1165 183 Z" fill="url(#foldTone)"/>
+</svg>

@@ -1,4 +1,4 @@
-package local.personal.phonebridge;
+package local.personal.skiff;
 import java.io.*;
 import java.net.*;
 import java.nio.file.*;
@@ -11,7 +11,7 @@ public final class PeerIntegration {
     interface Throwing {void run()throws Exception;}
     static void rejects(Throwing f,String message)throws Exception{try{f.run();throw new AssertionError(message);}catch(AssertionError e){throw e;}catch(Exception expected){assertions++;}}
     public static void main(String[] args)throws Exception{
-        File base=Files.createTempDirectory("phonebridge-peer-tests-").toFile();File shared=new File(base,"shared"),identity=new File(base,"identity"),state=new File(base,"state"),source=new File(base,"uploads"),downloads=new File(base,"downloads");shared.mkdir();source.mkdir();downloads.mkdir();
+        File base=Files.createTempDirectory("skiff-peer-tests-").toFile();File shared=new File(base,"shared"),identity=new File(base,"identity"),state=new File(base,"state"),source=new File(base,"uploads"),downloads=new File(base,"downloads");shared.mkdir();source.mkdir();downloads.mkdir();
         DesktopServer server=DesktopServer.start(shared,identity);String link=server.invitation("127.0.0.1");
         try(PeerClient client=new PeerClient(link)){
             JSONObject info=client.info();require(info.getString("platform").equals("mac"),"Platform metadata");require(info.getJSONArray("capabilities").toString().contains("resume-upload"),"Capabilities");
@@ -28,9 +28,9 @@ public final class PeerIntegration {
             File large=new File(source,"large.bin");byte[] bytes=new byte[12*1024*1024];new Random(42).nextBytes(bytes);Files.write(large.toPath(),bytes);
             try(PeerClient interrupted=new PeerClient(link)){rejects(()->interrupted.upload(large,"/sdcard/large.bin",(n,total)->{if(n>512*1024)interrupted.cancel();}),"Upload not interrupted");}
             require(!new File(shared,"large.bin").exists(),"Partial upload published");
-            JSONArray list=client.entries("list","/sdcard");require(!list.toString().contains(".phonebridge-transfer-"),"Partial metadata exposed");
+            JSONArray list=client.entries("list","/sdcard");require(!list.toString().contains(".skiff-transfer-"),"Partial metadata exposed");
             long[] resumed={-1};client.upload(large,"/sdcard/large.bin",(n,total)->{if(resumed[0]<0)resumed[0]=n;});require(resumed[0]>0,"Upload restarted instead of resumed");require(PeerClient.digest(large).equals(PeerClient.digest(new File(shared,"large.bin"))),"Resumed upload checksum");
-            javax.net.ssl.HttpsURLConnection bad=client.open("file","/sdcard/bad.bin","PUT");client.recoveryHeaders(bad,String.join("",Collections.nCopies(64,"c")),String.join("",Collections.nCopies(64,"0")),1);bad.setRequestProperty("X-PhoneBridge-Offset","0");bad.setDoOutput(true);bad.setFixedLengthStreamingMode(1);try(OutputStream out=bad.getOutputStream()){out.write(7);}rejects(()->client.success(bad),"Bad content checksum accepted");require(!new File(shared,"bad.bin").exists(),"Bad checksum content published");
+            javax.net.ssl.HttpsURLConnection bad=client.open("file","/sdcard/bad.bin","PUT");client.recoveryHeaders(bad,String.join("",Collections.nCopies(64,"c")),String.join("",Collections.nCopies(64,"0")),1);bad.setRequestProperty("X-Skiff-Offset","0");bad.setDoOutput(true);bad.setFixedLengthStreamingMode(1);try(OutputStream out=bad.getOutputStream()){out.write(7);}rejects(()->client.success(bad),"Bad content checksum accepted");require(!new File(shared,"bad.bin").exists(),"Bad checksum content published");
             File target=new File(downloads,"large.bin");try(PeerClient interrupted=new PeerClient(link)){rejects(()->interrupted.download("/sdcard/large.bin",target,new File(state,"partial"),(n,total)->{if(n>512*1024)interrupted.cancel();}),"Download not interrupted");}
             require(!target.exists(),"Partial download published");resumed[0]=-1;client.download("/sdcard/large.bin",target,new File(state,"partial"),(n,total)->{if(resumed[0]<0)resumed[0]=n;});require(resumed[0]>0,"Download restarted");require(PeerClient.digest(target).equals(PeerClient.digest(large)),"Resumed download checksum");
             client.delete("/sdcard/Friend's photos 📷");rejects(()->client.delete("/sdcard"),"Root deletion accepted");

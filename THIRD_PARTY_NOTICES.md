@@ -7,8 +7,8 @@ The [MIT licence](LICENSE) in this repository applies **only** to:
 - the original source written for this project (`Sources/`, `Tests/`, `Mobile/`,
   `iOS/App/`, `Android/src/`, `Android/tests/`, `Desktop/src/`, `Desktop/tests/`,
   the build and toolchain scripts, and the Markdown documentation), and
-- the original Ferry artwork created for this project, including
-  `iOS/App/Assets.xcassets/AppIcon.appiconset/Ferry-1024.png`.
+- the original Skiff artwork created for this project, including
+  `iOS/App/Assets.xcassets/AppIcon.appiconset/Skiff-1024.png`.
 
 The MIT licence does **not** cover any third-party component listed below. Each
 of those stays under its own licence, and no licence here is granted or implied
@@ -98,15 +98,15 @@ alongside the desktop peer.
   next to the bundled `adb`, and `package-desktop.py` keeps the equivalent files in
   the Windows ZIP. Do not package `adb` without them.
 - Note: `adb` is bundled for personal convenience only. The
-  `PHONEBRIDGE_ADB` environment variable points the app at a separately installed
+  `SKIFF_ADB` environment variable points the app at a separately installed
   `adb`, so no bundled copy is required to use the source in this repository.
 
 ## Distribution status
 
 **This repository is source only. No binary release is published or approved
 from it.** The build scripts here produce artifacts on the developer's own
-machine (`dist/PhoneBridge.app`, `dist/PhoneBridge-Android.apk`,
-`dist/PhoneBridge-Windows-x64.zip`, `dist/PhoneBridge-iOS-unsigned.app`) for
+machine (`dist/Skiff.app`, `dist/Skiff-Android.apk`,
+`dist/Skiff-Windows-x64.zip`, `dist/Skiff-iOS-unsigned.app`) for
 personal use, and `dist/` is excluded from version control.
 
 If a binary release is ever considered, the following work has to happen **first**

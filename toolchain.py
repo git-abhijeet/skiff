@@ -140,7 +140,7 @@ def download(name, cache):
 
 
 def unpack(archive, destination):
-    temporary = Path(tempfile.mkdtemp(prefix="phonebridge-toolchain-"))
+    temporary = Path(tempfile.mkdtemp(prefix="skiff-toolchain-"))
     try:
         if archive.name.endswith(".zip"):
             with zipfile.ZipFile(archive) as bundle:
@@ -187,11 +187,11 @@ def bootstrap(root, all_targets):
     java_mac_x64 = root / "jdk-mac-x64/Contents/Home" if all_targets else None
     java_windows_x64 = root / "jdk-windows-x64" if all_targets else None
     verify(root, java_home, java_mac_x64, java_windows_x64)
-    print(f"export PHONEBRIDGE_ANDROID_TOOLS={json.dumps(str(root))}")
+    print(f"export SKIFF_ANDROID_TOOLS={json.dumps(str(root))}")
     print(f"export JAVA_HOME={json.dumps(str(java_home))}")
     if all_targets:
-        print(f"export PHONEBRIDGE_JAVA_MAC_X64={json.dumps(str(root / 'jdk-mac-x64/Contents/Home'))}")
-        print(f"export PHONEBRIDGE_JAVA_WINDOWS_X64={json.dumps(str(root / 'jdk-windows-x64'))}")
+        print(f"export SKIFF_JAVA_MAC_X64={json.dumps(str(root / 'jdk-mac-x64/Contents/Home'))}")
+        print(f"export SKIFF_JAVA_WINDOWS_X64={json.dumps(str(root / 'jdk-windows-x64'))}")
 
 
 def main():

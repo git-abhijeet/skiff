@@ -1,12 +1,10 @@
-# Ferry
+<img src="docs/artwork/skiff-hero.svg" alt="Skiff: two folded sheets of paper crossing deep ocean water, the nearer one with a citrus-orange turned corner, trailing a citrus wake" width="100%">
 
-<img src="iOS/App/Assets.xcassets/AppIcon.appiconset/Ferry-1024.png" alt="Ferry app icon" width="120">
+**Your files. Kept local.** Move files between your Mac, your Android phone, an
+external USB drive and (in development) your iPhone, over USB or your own local
+network. Nothing leaves the devices you own.
 
-Move files between your Mac, your Android phone, an external USB drive and (in
-development) your iPhone, over USB or your own local network. Nothing leaves the
-devices you own.
-
-Ferry is a local-first file-transfer utility, developed as a personal project.
+Skiff is a local-first file-transfer utility, developed as a personal project.
 This repository contains the source and build tools; platform readiness and
 validation limits are listed below.
 
@@ -133,7 +131,7 @@ Utility. This formats one volume, does not repartition the whole drive, and is
 not a secure wipe. It never force-unmounts, retries an erase, or escalates via a
 privileged shell. macOS permission or busy-volume failures are reported.
 
-Copies, waiting jobs and computer sharing in any PhoneBridge workspace must
+Copies, waiting jobs and computer sharing in any Skiff workspace must
 finish/stop first. Identity is checked again immediately before the command;
 the new label/filesystem/device are checked afterward. Do not unplug or quit
 during formatting. Normal app quit is blocked until the operation returns.
@@ -160,7 +158,7 @@ Select the phone in either storage menu before following these steps.
 Version 0.11 added a companion Android app and QR pairing for shared-router
 Wi-Fi or a phone hotspot. USB remains available.
 
-1. Install `PhoneBridge-Android.apk` on the phone and choose **Allow file
+1. Install `Skiff-Android.apk` on the phone and choose **Allow file
    access**.
 2. Join the same Wi-Fi, or enable the phone's hotspot and join it from the Mac.
    Internet is not required for the transfer itself.
@@ -204,7 +202,7 @@ The Mac pane refreshes during downloads and after each item, so new files appear
 
 The Mac browser includes dot-prefixed files and folders (such as `.new4`) so copied Android folders stay visible. Finder normally hides these; Command-Shift-Period toggles hidden items in Finder. `.DS_Store` is omitted from the app browser, and macOS AppleDouble metadata sidecars are omitted from verified USB copies.
 
-Default Mac destination: `~/Downloads/PhoneBridge`. Copy actions leave the source intact. Removal only happens through a separately confirmed Trash or Delete action. Existing destination names block the whole batch before copying. Updated wireless peers support verified recovery; see CROSS_PLATFORM.md. Direct ADB USB copies are staged and SHA-256 verified, but do not resume by byte range. Legacy wireless peers retain the earlier behavior. Avoid editing the source or destination in another app during a transfer.
+Default Mac destination: `~/Downloads/Skiff`. Copy actions leave the source intact. Removal only happens through a separately confirmed Trash or Delete action. Existing destination names block the whole batch before copying. Updated wireless peers support verified recovery; see CROSS_PLATFORM.md. Direct ADB USB copies are staged and SHA-256 verified, but do not resume by byte range. Legacy wireless peers retain the earlier behavior. Avoid editing the source or destination in another app during a transfer.
 
 An animated progress card shows ADB's actual percentage for the current file or folder. Transfers run through a pseudo-terminal to enable ADB's live progress output. For batches, an item counter distinguishes current-item percentage from overall batch completion; Copy complete / 100% appears only when all items finish. Before ADB reports progress the bar is indeterminate. The progress card shows live speed (≈ MB/s), estimated from file size and ADB percentage changes over a rolling two-second window. File sizes are measured before each item; speed waits for progress and can be unavailable if size cannot be read. Integer percentage updates make this an estimate, especially for small files or folders with many tiny files. ADB’s measured average replaces it when each item completes; Transfer details also retain that summary. Remaining-time estimates are not implemented. Real speed is limited by the phone, cable, USB connection, file mix, and storage. A 16 MB generated test file on the developer's POCO transferred over USB at 37.6 MB/s on 2026-10-11; this short test is not a sustained-speed benchmark and no speed is promised on any other device.
 
@@ -220,8 +218,8 @@ local tool layout and what each test suite does and does not prove.
 Clone the repository using an account with access to it:
 
 ```sh
-gh repo clone git-abhijeet/ferry
-cd ferry
+gh repo clone git-abhijeet/skiff
+cd skiff
 ```
 
 Bootstrap every locked host and target input, then apply the four exports the
@@ -229,7 +227,7 @@ script prints:
 
 ```sh
 bash bootstrap-toolchain.sh \
-  "$HOME/Library/Application Support/PhoneBridge/Developer/locked-toolchain" \
+  "$HOME/Library/Application Support/Skiff/Developer/locked-toolchain" \
   --all-targets
 ```
 
@@ -245,13 +243,13 @@ Narrower commands:
 
 ```sh
 # Shared iPhone/Mac transfer client tests only
-swift test --package-path Mobile --scratch-path /private/tmp/phonebridge-mobile-tests
+swift test --package-path Mobile --scratch-path /private/tmp/skiff-mobile-tests
 
 # Unsigned iPhone app plus dist/Validation-iOS.json
 bash iOS/build.sh
 
 # Universal Mac app bundle only, given a verified Android tools directory
-bash build-app.sh "$HOME/Library/Application Support/PhoneBridge/Developer/locked-toolchain"
+bash build-app.sh "$HOME/Library/Application Support/Skiff/Developer/locked-toolchain"
 ```
 
 Hardware checks are separate and need one authorized Android device and a
@@ -259,9 +257,9 @@ writable external drive:
 
 ```sh
 export JAVA_HOME=/path/to/temurin-17
-export PHONEBRIDGE_ANDROID_TOOLS=/path/to/android-tools
-export PHONEBRIDGE_REAL_ADB=/path/to/platform-tools/adb
-export PHONEBRIDGE_REAL_EXTERNAL_VOLUME="/Volumes/your-test-drive"
+export SKIFF_ANDROID_TOOLS=/path/to/android-tools
+export SKIFF_REAL_ADB=/path/to/platform-tools/adb
+export SKIFF_REAL_EXTERNAL_VOLUME="/Volumes/your-test-drive"
 bash hardware-test.sh
 ```
 
@@ -274,15 +272,15 @@ passed.
 
 The packaged Mac app bundles ADB with its upstream notices and uses a local
 ad-hoc signature for personal use. This app has not been notarized for
-distribution. The `PHONEBRIDGE_ADB` environment variable overrides the bundled
+distribution. The `SKIFF_ADB` environment variable overrides the bundled
 executable for development/testing.
 
 ## Source layout
 
 | Path | Contents |
 | --- | --- |
-| `Sources/PhoneBridge/` | The SwiftUI macOS app: unified workspace, local copy service, ADB USB transfers, wireless and cable clients, volume formatting |
-| `Tests/PhoneBridgeTests/` | macOS unit, policy and UI-model tests, including the fake-executor format tests |
+| `Sources/Skiff/` | The SwiftUI macOS app: unified workspace, local copy service, ADB USB transfers, wireless and cable clients, volume formatting |
+| `Tests/SkiffTests/` | macOS unit, policy and UI-model tests, including the fake-executor format tests |
 | `Mobile/` | Swift package holding the reusable pairing and transfer client shared with the iPhone app, plus its loopback protocol tests |
 | `iOS/` | Unsigned iPhone companion: Xcode project, SwiftUI app sources and `build.sh` |
 | `Android/` | Android companion in plain Java, with `javac`/`d8`/`aapt2` build scripts, manifest, tests and the retained ZXing licence and notice files |
@@ -305,31 +303,27 @@ Implementation notes: SwiftUI UI with a background Process runner. File content 
 
 ## A note on the name
 
-Ferry is the product name. The code is not fully renamed, and that is deliberate.
+Skiff was previously called PhoneBridge, and briefly Ferry. The rename is
+complete: the Swift and Java sources, the Mac, Android and iPhone apps, and the
+build scripts all read `Skiff`, and the GitHub repository is `git-abhijeet/skiff`.
+The identifiers that changed:
 
-The repository, the Swift and Java sources, the Mac app, the Android app and the
-build scripts still read `PhoneBridge` throughout. These identifiers in
-particular are retained on purpose and should not be changed casually:
+- Mac bundle identifier `local.personal.Skiff`
+- iPhone bundle identifier `local.personal.Skiff.Mobile`
+- Android package `local.personal.skiff`
+- Pairing URL scheme `skiff://`
+- Bonjour service type `_skiff-cable._tcp`
+- The `SKIFF_*` environment variables (formerly `PHONEBRIDGE_*`)
+- The default Mac destination folder `~/Downloads/Skiff`
 
-- Mac bundle identifier `local.personal.PhoneBridge`
-- iPhone bundle identifier `local.personal.PhoneBridge.Mobile`
-- Android package `local.personal.phonebridge`
-- Pairing URL scheme `phonebridge://`
-- Bonjour service type `_phonebridge-cable._tcp`
-- The `PHONEBRIDGE_*` environment variables
-- The default Mac destination folder `~/Downloads/PhoneBridge`
-- The iPhone app's `Documents/Received` and `Documents/Outbox` storage paths
-
-Changing application identifiers can create a different app or sandbox and break
-Android update continuity; changing protocol identifiers can break pairing.
-Keeping the existing internals avoids an unrelated migration while the branding
-evolves. The iPhone companion's display name and icon are where the Ferry name
-appears first; its Files location is shown as Ferry, while its storage paths stay
-unchanged. The Mac and Android apps still present as PhoneBridge.
+Because the application identifiers changed, Skiff installs as a new app: remove
+the old PhoneBridge app from Android and pair devices again. The protocol names
+changed too, so a Skiff build cannot pair with a PhoneBridge build. The iPhone
+app's `Documents/Received` and `Documents/Outbox` storage paths are unchanged.
 
 ## Licence
 
-This project's own source and its original Ferry artwork are available under the
+This project's own source and its original Skiff artwork are available under the
 [MIT licence](LICENSE), Copyright (c) 2026 Abhijeet Kumar.
 
 Builds bundle third-party components that are **not** MIT licensed: Google's ADB

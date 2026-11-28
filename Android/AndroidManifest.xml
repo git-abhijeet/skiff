@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.personal.phonebridge" android:versionCode="4" android:versionName="1.2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.personal.skiff" android:versionCode="4" android:versionName="1.2.0">
  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
  <uses-permission android:name="android.permission.INTERNET" />
  <uses-permission android:name="android.permission.CAMERA" />
@@ -7,7 +7,7 @@
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
- <application android:label="PhoneBridge" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
+ <application android:label="Skiff" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
   <service android:name=".BridgeService" android:exported="false" android:foregroundServiceType="dataSync" />
   <activity android:name=".RemoteFilesActivity" android:exported="false" />
   <activity android:name=".ScanLaptopActivity" android:exported="false" />

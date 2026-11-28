@@ -1,6 +1,6 @@
-# PhoneBridge development toolchain
+# Skiff development toolchain
 
-PhoneBridge intentionally uses a small, script-driven build. The release inputs
+Skiff intentionally uses a small, script-driven build. The release inputs
 are pinned by URL and SHA-256 in `toolchain.lock.json`; `toolchain.py` verifies
 their installed metadata before any release build.
 
@@ -48,7 +48,7 @@ Bootstrap every locked host and target input:
 
 ```sh
 bash bootstrap-toolchain.sh \
-  "$HOME/Library/Application Support/PhoneBridge/Developer/locked-toolchain" \
+  "$HOME/Library/Application Support/Skiff/Developer/locked-toolchain" \
   --all-targets
 ```
 
@@ -77,10 +77,10 @@ Windows filesystem behavior. No disk is filled and no network settings change.
 
 Mac 0.15.0 local-copy tests exercise staged publication, cancellation, source
 mutation, corrupted staging, destination races and two-pane copying without a
-phone. Set `PHONEBRIDGE_LOCAL_TEST_VOLUME` to a mounted external-drive test
+phone. Set `SKIFF_LOCAL_TEST_VOLUME` to a mounted external-drive test
 location to run the real laptop/drive round trip; only uniquely named fixtures
 are created and removed. The hardware suite also includes this round trip.
-Native window snapshots are opt-in with `PHONEBRIDGE_LOCAL_UI_EVIDENCE` and
+Native window snapshots are opt-in with `SKIFF_LOCAL_UI_EVIDENCE` and
 require existing screen-capture permission; that test is skipped, not passed,
 when the permission is unavailable.
 
@@ -98,14 +98,14 @@ Connect one authorized Android device and a writable external drive, then run:
 
 ```sh
 export JAVA_HOME=/path/to/temurin-17
-export PHONEBRIDGE_ANDROID_TOOLS=/path/to/android-tools
-export PHONEBRIDGE_REAL_ADB=/path/to/platform-tools/adb
-export PHONEBRIDGE_REAL_EXTERNAL_VOLUME="/Volumes/your-test-drive"
+export SKIFF_ANDROID_TOOLS=/path/to/android-tools
+export SKIFF_REAL_ADB=/path/to/platform-tools/adb
+export SKIFF_REAL_EXTERNAL_VOLUME="/Volumes/your-test-drive"
 bash hardware-test.sh
 ```
 
 The hardware suite builds and installs an isolated
-`local.personal.phonebridge.hardwaretest` clone, leaving an existing PhoneBridge
+`local.personal.skiff.hardwaretest` clone, leaving an existing Skiff
 installation and its data untouched. It verifies foreground-service lifetime,
 write/delete authorization, stopped-link invalidation, pinned-TLS transfers in
 both directions, live ADB progress and speed, and SHA-256 integrity on the

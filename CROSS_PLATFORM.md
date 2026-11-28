@@ -1,4 +1,4 @@
-# PhoneBridge — Android, Mac and Windows
+# Skiff — Android, Mac and Windows
 
 An iPhone **development companion**, not a public release, is described in
 [iOS/README.md](iOS/README.md). It connects as a client to Android's sharing
@@ -6,13 +6,13 @@ session and implements both sending and receiving files. Physical iPhone
 interoperability, permissions, UI and throughput remain unverified; this does
 not claim AirDrop compatibility or full phone migration.
 
-One application family, with a shared encrypted transfer protocol. The Mac app keeps its existing native two-pane interface. Windows has its own two-pane PhoneBridge window; Android can share its storage and initiate copies from another device.
+One application family, with a shared encrypted transfer protocol. The Mac app keeps its existing native two-pane interface. Windows has its own two-pane Skiff window; Android can share its storage and initiate copies from another device.
 
 ## Install
 
-- Mac: `PhoneBridge.app`, macOS 14 or later, Apple silicon or Intel. The computer-transfer runtime is bundled inside the app.
-- Windows: extract `PhoneBridge-Windows-x64.zip`, keep the folder intact, and open `PhoneBridge.cmd`. Windows 10/11 x64; the runtime and Android USB tools are included. This is a portable preview, not a signed installer.
-- Android: install/update `PhoneBridge-Android.apk`, Android 11 or later. Allow shared-file access. Camera access is requested only when scanning.
+- Mac: `Skiff.app`, macOS 14 or later, Apple silicon or Intel. The computer-transfer runtime is bundled inside the app.
+- Windows: extract `Skiff-Windows-x64.zip`, keep the folder intact, and open `Skiff.cmd`. Windows 10/11 x64; the runtime and Android USB tools are included. This is a portable preview, not a signed installer.
+- Android: install/update `Skiff-Android.apk`, Android 11 or later. Allow shared-file access. Camera access is requested only when scanning.
 
 Mac 0.16.0 uses one workspace: either storage menu can select this Mac, an
 identified external volume, or a connected phone/network device. There is no
@@ -23,7 +23,7 @@ README.md for erasure warnings, eligibility limits and pending hardware QA.
 
 ## Connect computers
 
-1. Open PhoneBridge on both devices and join the same Wi-Fi, phone hotspot or wired local network.
+1. Open Skiff on both devices and join the same Wi-Fi, phone hotspot or wired local network.
 2. On the device whose files you want to browse, select Connections → Computers / pairing link → Choose folder to share (Mac), or Share folder (Windows). Only that chosen folder is exposed.
 3. For two directly cabled Macs running version 0.14.2 or later, open the computer connection panel on the receiving Mac and select the nearby sharing Mac. This handshake passed local tests but still needs live two-Mac validation. On Wi-Fi or with older versions, use a pairing link or QR. Windows still uses Connect device and a pasted link.
 4. Browse your own files on the left and the other device's chosen folder on the right. Select and copy, or drag across. The open receiving folder is the destination.
@@ -35,17 +35,17 @@ Mac↔Mac, Mac↔Windows and Windows↔Windows use the same protocol. A real Win
 
 The existing Mac Connections → Wireless / laptop QR → Android Scan laptop QR workflow remains supported.
 
-To browse a computer from Android, share a folder on the computer, then scan its QR in Android PhoneBridge or use Connect another device using link. The Android browser shows local and remote panes. Tap an item to select it; hold a folder to open it. Internal storage and portable memory cards are separate choices. Use List / Grid, New folder, Copy selected, or confirmed Delete. A router is optional: a phone hotspot also works without internet.
+To browse a computer from Android, share a folder on the computer, then scan its QR in Android Skiff or use Connect another device using link. The Android browser shows local and remote panes. Tap an item to select it; hold a folder to open it. Internal storage and portable memory cards are separate choices. Use List / Grid, New folder, Copy selected, or confirmed Delete. A router is optional: a phone hotspot also works without internet.
 
 To browse another Android phone, select Share this phone on the first phone, and scan its sharing QR or paste its link on the second. Install version 1.2 on both for verified resumable copies.
 
 On Windows, Android USB connects the phone's authenticated sharing server through the bundled Android USB tool. Enable and authorize USB debugging, select Share this phone on Android, and paste its pairing link into Android USB on Windows. Connect one authorized USB phone at a time. Some Windows/phone combinations may need the phone manufacturer's USB driver. This path is implemented but untested on Windows hardware.
 
-Mac's existing direct Android USB copying is retained. It does not require Android PhoneBridge to be running.
+Mac's existing direct Android USB copying is retained. It does not require Android Skiff to be running.
 
 ## Wired computer connections
 
-PhoneBridge uses a local IP connection: Wi-Fi, hotspot, Ethernet, or a direct cable network recognized by macOS. Link-local IPv4 addresses (`169.254.x.x`) are supported for direct networks. Two Macs connected by the user's USB-C cable formed a 100 Mb/s USB network rather than a Thunderbolt network; a verified 16 MiB file copied both ways. The nearby-cable discovery handshake passed a local interface test; the complete flow still requires live two-Mac validation after both apps are updated.
+Skiff uses a local IP connection: Wi-Fi, hotspot, Ethernet, or a direct cable network recognized by macOS. Link-local IPv4 addresses (`169.254.x.x`) are supported for direct networks. Two Macs connected by the user's USB-C cable formed a 100 Mb/s USB network rather than a Thunderbolt network; a verified 16 MiB file copied both ways. The nearby-cable discovery handshake passed a local interface test; the complete flow still requires live two-Mac validation after both apps are updated.
 
 ## Interrupted copies and verification
 

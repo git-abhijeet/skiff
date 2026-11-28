@@ -17,7 +17,7 @@ struct MobileView: View {
                         Label("Connected to \(info.name)", systemImage: "lock.shield")
                         Button("Disconnect") { model.disconnect() }.disabled(model.busy)
                     } else {
-                        Text("On Android, open PhoneBridge → Share this phone. Keep both phones on the same Wi-Fi and both apps open.")
+                        Text("On Android, open Skiff → Share this phone. Keep both phones on the same Wi-Fi and both apps open.")
                         TextField("Paste Android pairing link", text: $model.link)
                             .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
                         HStack {
@@ -92,7 +92,7 @@ struct MobileView: View {
                             ShareLink(item: file) { Label(file.lastPathComponent, systemImage: "square.and.arrow.up") }
                         }.navigationTitle("Received files")
                     }
-                    Text("Also available in Files → On My iPhone → Ferry → Received. Use Share to save or open a received file elsewhere.")
+                    Text("Also available in Files → On My iPhone → Skiff → Received. Use Share to save or open a received file elsewhere.")
                         .font(.caption).foregroundStyle(.secondary)
                     Text("Uninstalling this iPhone app removes its Outbox and Received folders. Save copies elsewhere first. The originals on Android or in your Photos/Files library are kept.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -109,7 +109,7 @@ struct MobileView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 } header: { Text("Transfer status") }
             }
-            .navigationTitle("Ferry")
+            .navigationTitle("Skiff")
         }
         .sheet(isPresented: $scanning) {
             NavigationStack {

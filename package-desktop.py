@@ -8,12 +8,12 @@ import zipfile
 project = Path(__file__).resolve().parent
 build = project / "Desktop/build"
 runtime = build / "runtime-windows-x64"
-tools_root = Path(os.environ.get("PHONEBRIDGE_ANDROID_TOOLS", ""))
+tools_root = Path(os.environ.get("SKIFF_ANDROID_TOOLS", ""))
 platform_tools = tools_root / "platform-tools-windows"
-output = project / "dist/PhoneBridge-Windows-x64.zip"
+output = project / "dist/Skiff-Windows-x64.zip"
 
 required = [
-    build / "PhoneBridge-Peer.jar",
+    build / "Skiff-Peer.jar",
     build / "ZXing-LICENSE.txt",
     build / "ZXing-NOTICE.txt",
     runtime / "bin/java.exe",
@@ -28,25 +28,25 @@ for path in required:
         raise SystemExit(f"ERROR: Missing {path}. Build the target runtimes first.")
 
 files = {
-    "PhoneBridge/PhoneBridge-Peer.jar": build / "PhoneBridge-Peer.jar",
-    "PhoneBridge/ZXing-LICENSE.txt": build / "ZXing-LICENSE.txt",
-    "PhoneBridge/ZXing-NOTICE.txt": build / "ZXing-NOTICE.txt",
-    "PhoneBridge/platform-tools/adb.exe": platform_tools / "adb.exe",
-    "PhoneBridge/platform-tools/AdbWinApi.dll": platform_tools / "AdbWinApi.dll",
-    "PhoneBridge/platform-tools/AdbWinUsbApi.dll": platform_tools / "AdbWinUsbApi.dll",
-    "PhoneBridge/platform-tools/NOTICE.txt": platform_tools / "NOTICE.txt",
-    "PhoneBridge/platform-tools/source.properties": platform_tools / "source.properties",
+    "Skiff/Skiff-Peer.jar": build / "Skiff-Peer.jar",
+    "Skiff/ZXing-LICENSE.txt": build / "ZXing-LICENSE.txt",
+    "Skiff/ZXing-NOTICE.txt": build / "ZXing-NOTICE.txt",
+    "Skiff/platform-tools/adb.exe": platform_tools / "adb.exe",
+    "Skiff/platform-tools/AdbWinApi.dll": platform_tools / "AdbWinApi.dll",
+    "Skiff/platform-tools/AdbWinUsbApi.dll": platform_tools / "AdbWinUsbApi.dll",
+    "Skiff/platform-tools/NOTICE.txt": platform_tools / "NOTICE.txt",
+    "Skiff/platform-tools/source.properties": platform_tools / "source.properties",
 }
 for path in runtime.rglob("*"):
     if path.is_file():
-        files["PhoneBridge/runtime/" + path.relative_to(runtime).as_posix()] = path
+        files["Skiff/runtime/" + path.relative_to(runtime).as_posix()] = path
 
 output.parent.mkdir(parents=True, exist_ok=True)
 temporary = output.with_suffix(".zip.tmp")
 temporary.unlink(missing_ok=True)
 with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
-    launcher = b'@echo off\r\n"%~dp0runtime\\bin\\java.exe" -jar "%~dp0PhoneBridge-Peer.jar"\r\n'
-    info = zipfile.ZipInfo("PhoneBridge/PhoneBridge.cmd", (2026, 1, 1, 0, 0, 0))
+    launcher = b'@echo off\r\n"%~dp0runtime\\bin\\java.exe" -jar "%~dp0Skiff-Peer.jar"\r\n'
+    info = zipfile.ZipInfo("Skiff/Skiff.cmd", (2026, 1, 1, 0, 0, 0))
     info.external_attr = (stat.S_IFREG | 0o644) << 16
     bundle.writestr(info, launcher)
     for name, path in sorted(files.items()):

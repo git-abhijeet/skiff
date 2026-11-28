@@ -1,4 +1,4 @@
-package local.personal.phonebridge;
+package local.personal.skiff;
 import java.io.*;
 import java.nio.file.*;
 import java.security.*;
@@ -19,7 +19,7 @@ public class FixtureServer {
    }
   };
   Runtime.getRuntime().addShutdownHook(new Thread(server::close));
-  Files.writeString(new File(base,"pairing.txt").toPath(),"phonebridge://pair?host=127.0.0.1&port="+server.port+"&token="+server.token+"&pin="+server.pin);
+  Files.writeString(new File(base,"pairing.txt").toPath(),"skiff://pair?host=127.0.0.1&port="+server.port+"&token="+server.token+"&pin="+server.pin);
   if(args.length>2) {
    java.awt.image.BufferedImage qr=javax.imageio.ImageIO.read(new File(args[2]));
    int width=qr.getWidth(),height=qr.getHeight();byte[] luminance=new byte[width*height];

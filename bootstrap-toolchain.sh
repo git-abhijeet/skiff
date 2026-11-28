@@ -2,7 +2,7 @@
 set -euo pipefail
 
 project_dir="$(cd "$(dirname "$0")" && pwd)"
-destination="${1:-$HOME/Library/Application Support/PhoneBridge/Developer/locked-toolchain}"
+destination="${1:-$HOME/Library/Application Support/Skiff/Developer/locked-toolchain}"
 target_option="${2:-}"
 
 case "$target_option" in

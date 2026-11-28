@@ -1,4 +1,4 @@
-package local.personal.phonebridge;
+package local.personal.skiff;
 import android.app.*;
 import android.content.*;
 import android.os.*;
@@ -27,7 +27,7 @@ public class CompanionSmokeTest extends Instrumentation {
     try(PeerClient serviceClient=new PeerClient(serviceLink)){
         org.json.JSONArray permissions=serviceClient.info().getJSONArray("permissions");
         if(!permissions.toString().contains("write")||permissions.toString().contains("delete"))throw new IOException("Foreground service permissions were not enforced");
-        String name="PhoneBridge-permission-"+java.util.UUID.randomUUID();
+        String name="Skiff-permission-"+java.util.UUID.randomUUID();
         permissionFixture=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),name);
         String path="/sdcard/Download/"+name;
         serviceClient.mkdir(path);
@@ -44,14 +44,14 @@ public class CompanionSmokeTest extends Instrumentation {
     if(!expiredRejected)throw new IOException("Stopped sharing link remained valid");
     server=MainActivity.createServer(activity);
     String fixtureId=java.util.UUID.randomUUID().toString();
-    File folder=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"PhoneBridge-test-"+fixtureId);
+    File folder=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"Skiff-test-"+fixtureId);
     fixtureFolder=folder;
     if(!folder.mkdir())throw new IOException("Could not create isolated Android fixture");
     try(FileOutputStream out=new FileOutputStream(new File(folder,"photo.jpg"))){out.write(new byte[]{1,2,3,4,5});}
     for(int i=0;i<100;i++)try(FileOutputStream out=new FileOutputStream(new File(folder,"small-"+i+".bin"))){byte[] data=new byte[4096];java.util.Arrays.fill(data,(byte)i);out.write(data);}
-    File link=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"PhoneBridge-test-pairing-"+fixtureId+".txt");
+    File link=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"Skiff-test-pairing-"+fixtureId+".txt");
     pairingFile=link;
-    try(FileOutputStream out=new FileOutputStream(link)){out.write(("phonebridge://pair?host=127.0.0.1&port="+server.port+"&token="+server.token+"&pin="+server.pin).getBytes("UTF-8"));}
+    try(FileOutputStream out=new FileOutputStream(link)){out.write(("skiff://pair?host=127.0.0.1&port="+server.port+"&token="+server.token+"&pin="+server.pin).getBytes("UTF-8"));}
     if(arguments!=null&&arguments.getString("desktop")!=null){
         String desktop=arguments.getString("desktop");File received=new File(folder,"peer-"+java.util.UUID.randomUUID());received.mkdir();
         try(PeerClient client=new PeerClient(desktop)){
@@ -65,7 +65,7 @@ public class CompanionSmokeTest extends Instrumentation {
         }
         result.putString("result","Android received and sent verified files with the desktop; Android peer browser opened");
     }else{
-        File stop=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"PhoneBridge-emulator-stop");
+        File stop=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),"Skiff-emulator-stop");
         for(int i=0;i<600&&!stop.exists();i++)Thread.sleep(1000);
         result.putString("result","Android keystore TLS server smoke check completed");
     }

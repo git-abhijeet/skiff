@@ -1,13 +1,13 @@
-# Wireless PhoneBridge
+# Wireless Skiff
 
-PhoneBridge has USB and local wireless connections. The wireless companion supports Android 11 or later. The Mac app supports macOS 14 or later on Apple Silicon and Intel. See CROSS_PLATFORM.md for the Windows preview and iPhone development companion. There is no public internet/remote transfer service.
+Skiff has USB and local wireless connections. The wireless companion supports Android 11 or later. The Mac app supports macOS 14 or later on Apple Silicon and Intel. See CROSS_PLATFORM.md for the Windows preview and iPhone development companion. There is no public internet/remote transfer service.
 
 ## First connection
 
-1. Install `PhoneBridge-Android.apk` on the Android phone. Android asks the phone owner to permit installation from the app opening the APK.
+1. Install `Skiff-Android.apk` on the Android phone. Android asks the phone owner to permit installation from the app opening the APK.
 2. Router mode: join the same Wi-Fi on the phone and Mac.
 3. Without a router: enable the phone’s hotspot and join it from the Mac’s Wi-Fi menu. Internet is not required for the file transfer. Use a 5 GHz hotspot when available; speed depends on both devices, reception and storage.
-4. In the Android app, choose **Allow file access**, enable access for PhoneBridge, and return.
+4. In the Android app, choose **Allow file access**, enable access for Skiff, and return.
 5. On the Mac, choose **Connections → Wireless / laptop QR**. The Mac displays a QR for five minutes.
 6. On the phone, tap **Scan laptop QR**, allow camera access, and point the phone at the laptop QR. On the Mac, check the phone name and click **Connect phone**.
 7. Before sharing, choose whether the paired device may upload/create folders and whether it may permanently delete files. Uploads are enabled by default; permanent deletion is disabled by default. These permissions are enforced by the serving device. Browse and copy using the existing panes, internal/card switch, selection sizes, list/grid views, queue and drag/drop.
@@ -43,4 +43,4 @@ Regression tests exercise USB behavior, pairing validation and the real Android 
 
 ## Android 1.2 and computer sharing
 
-The Mac Connections → Computers / pairing link panel and Windows PhoneBridge use the same pinned-TLS protocol. Android 1.2 can scan shared-folder QRs and initiate copies to or from other Android/desktop devices. Updated peers add verified recovery. See [CROSS_PLATFORM.md](CROSS_PLATFORM.md) for instructions and device-testing limitations.
+The Mac Connections → Computers / pairing link panel and Windows Skiff use the same pinned-TLS protocol. Android 1.2 can scan shared-folder QRs and initiate copies to or from other Android/desktop devices. Updated peers add verified recovery. See [CROSS_PLATFORM.md](CROSS_PLATFORM.md) for instructions and device-testing limitations.

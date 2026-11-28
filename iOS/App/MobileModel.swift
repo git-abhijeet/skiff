@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UIKit
-import PhoneBridgeMobileCore
+import SkiffMobileCore
 
 @MainActor
 final class MobileModel: ObservableObject {
