@@ -709,7 +709,7 @@ private struct SkiffRootView: View {
 @main struct SkiffApp: App {
     @NSApplicationDelegateAdaptor(SkiffApplicationDelegate.self) private var applicationDelegate
     var body: some Scene {
-        WindowGroup { SkiffRootView() }
+        WindowGroup { SkiffRootView().preferredColorScheme(.dark).tint(SkiffPalette.blue) }
         .windowStyle(.titleBar)
         .commands { CommandGroup(replacing: .newItem) {} }
     }

@@ -23,8 +23,12 @@ struct UnifiedWorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Label("Skiff", systemImage: "externaldrive.connected.to.line.below").font(.title2.bold())
+            HStack(spacing: 16) {
+                Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 48, height: 48).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Skiff").font(.system(size: 25, weight: .bold))
+                    Text("Your files. One workspace.").font(.callout).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Swap sides", systemImage: "arrow.left.arrow.right") { model.swapSides() }.disabled(!model.canChangeStorage)
                 Menu("Connections") {
@@ -32,7 +36,8 @@ struct UnifiedWorkspaceView: View {
                     Button("Wireless / laptop QR") { pairingSide = nil; wireless = true }
                     Button("Computers / pairing link") { pairingSide = nil; computers = true }
                     Button("USB setup") { setup = true }
-                }.disabled(!model.canChangeStorage)
+                }.menuStyle(.borderlessButton).fixedSize().padding(.horizontal, 13).padding(.vertical, 10)
+                    .background(SkiffPalette.surface, in: RoundedRectangle(cornerRadius: 10)).disabled(!model.canChangeStorage)
                 Menu("Drive tools") {
                     if model.formatter.volumes.isEmpty { Text("No eligible USB volumes connected") }
                     ForEach(model.formatter.volumes) { volume in
@@ -41,18 +46,20 @@ struct UnifiedWorkspaceView: View {
                     Divider()
                     Button("Refresh eligible volumes") { Task { await model.formatter.refresh() } }
                     Button("Open Disk Utility") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Disk Utility.app")) }
-                }.disabled(!model.canChangeStorage || WorkspaceActivity.shared.hasTransfersOrSharing)
-            }.padding(18)
-            Text(model.discoveryMessage).font(.caption).foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.bottom, 8)
-            Divider()
-            HStack(spacing: 0) {
+                }.menuStyle(.borderlessButton).fixedSize().padding(.horizontal, 13).padding(.vertical, 10)
+                    .background(SkiffPalette.surface, in: RoundedRectangle(cornerRadius: 10)).disabled(!model.canChangeStorage || WorkspaceActivity.shared.hasTransfersOrSharing)
+            }.controlSize(.large).padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 16)
+            HStack(spacing: 12) {
+                Text(model.discoveryMessage).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                Spacer()
+                SkiffPill(title: "Originals kept", symbol: "shield.lefthalf.filled")
+            }.padding(.horizontal, 24).padding(.bottom, 18)
+            HStack(spacing: 16) {
                 pane(left: true)
-                Divider()
                 pane(left: false)
-            }
-            Divider()
+            }.padding(.horizontal, 24).padding(.bottom, 16)
             VStack(alignment: .leading, spacing: 8) {
+                Text("TRANSFER CENTER").font(.system(size: 10, weight: .bold)).tracking(1.3).foregroundStyle(SkiffPalette.cyan)
                 HStack {
                     if model.complete && !model.busy { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
                     Text(model.status).font(.callout).textSelection(.enabled).lineLimit(3)
@@ -75,9 +82,10 @@ struct UnifiedWorkspaceView: View {
                 DisclosureGroup("Transfer details") {
                     ScrollView { Text(model.phone.activity.isEmpty ? "No phone transfers yet." : model.phone.activity).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(height: 70)
                 }.font(.caption)
-            }.padding(16)
+            }.padding(18).modifier(SkiffPanel()).padding(.horizontal, 24).padding(.bottom, 20)
         }
-        .frame(minWidth: 920, minHeight: 680)
+        .frame(minWidth: 1020, minHeight: 760)
+        .background(SkiffPalette.background).preferredColorScheme(.dark).tint(SkiffPalette.blue)
         .task {
             while !Task.isCancelled {
                 await model.refreshDevices()
@@ -91,6 +99,7 @@ struct UnifiedWorkspaceView: View {
             LaptopPairingView(pair: { link in Task { await model.pairNetwork(link, left: pairingSide) } }, useUSB: { Task { await model.useUSB() } })
         }
         .sheet(isPresented: $computers) { ComputerConnectionView(sharing: model.sharing, pair: { link in Task { await model.pairNetwork(link, left: pairingSide) } }) }
+        .modifier(CodeApprovalAlert(sharing: model.sharing, enabled: !computers))
         .sheet(isPresented: $setup) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Connect Android over USB").font(.title2.bold())
@@ -136,9 +145,10 @@ struct UnifiedWorkspaceView: View {
     private func pane(left: Bool) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Text(left ? "Left storage" : "Right storage").font(.caption).foregroundStyle(.secondary)
+                Text(left ? "LEFT STORAGE" : "RIGHT STORAGE").font(.system(size: 10, weight: .bold)).tracking(1).foregroundStyle(SkiffPalette.cyan)
+                Spacer()
                 storageMenu(left: left)
-            }.padding(.horizontal, 18).padding(.top, 12)
+            }.padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 6)
             if model.endpoint(left).isPhone {
                 WorkspaceRemotePane(workspace: model, phone: model.phone, local: model.local, left: left,
                                     copyTitle: copyTitle(left), newFolder: { askFolder(left) }, remove: { askRemoval(left) })
@@ -154,7 +164,7 @@ struct UnifiedWorkspaceView: View {
                     Button("Show in Finder") { NSWorkspace.shared.open(model.folder(left)) }
                 }.disabled(!model.canChangeStorage || !model.available(model.endpoint(left), left: left)).padding(.horizontal, 18).padding(.bottom, 12)
             }
-        }.frame(maxWidth: .infinity).disabled(!model.canBrowse)
+        }.frame(maxWidth: .infinity).modifier(SkiffPanel()).disabled(!model.canBrowse)
     }
 
     private func storageMenu(left: Bool) -> some View {
@@ -178,7 +188,7 @@ struct UnifiedWorkspaceView: View {
             Button("Pair a network device...") { pairingSide = left; computers = true }.disabled(model.endpoint(!left).isPhone)
             Text("A phone can occupy one pane. Use Swap sides to move it.")
         } label: { Label(model.endpoint(left).title, systemImage: model.endpoint(left).isPhone ? "iphone" : "externaldrive") }
-        .disabled(!model.canChangeStorage)
+        .menuStyle(.borderlessButton).fixedSize().disabled(!model.canChangeStorage)
     }
 
     private var queue: some View {
@@ -216,7 +226,7 @@ private struct WorkspaceRemotePane: View {
     private var available: Bool { workspace.available(workspace.endpoint(left), left: left) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Label(phone.peerIsComputer ? "Paired computer" : "Phone storage", systemImage: phone.peerIsComputer ? "laptopcomputer" : "iphone").font(.title3.bold())
             HStack {
                 Button { phone.navigate((phone.remotePath as NSString).deletingLastPathComponent) } label: { Image(systemName: "arrow.up") }
@@ -262,7 +272,8 @@ private struct WorkspaceRemotePane: View {
                         }
                     }
                 }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity).disabled(phone.browsingPhone || !available)
+            }.scrollContentBackground(.hidden).background(SkiffPalette.recessed, in: RoundedRectangle(cornerRadius: 10))
+                .frame(maxWidth: .infinity, maxHeight: .infinity).disabled(phone.browsingPhone || !available)
                 .onDrop(of: [workspaceDragType, .fileURL], isTargeted: nil) { workspace.acceptDrop($0, left: left) }
             HStack(spacing: 6) {
                 Image(systemName: "info.circle").foregroundStyle(.secondary)
@@ -279,7 +290,7 @@ private struct WorkspaceRemotePane: View {
                 Button("New folder", systemImage: "folder.badge.plus", action: newFolder).disabled(!phone.peerCanWrite)
                 Button("Delete", systemImage: "trash", role: .destructive, action: remove).disabled(phone.selection.isEmpty || !phone.peerCanDelete)
             }.disabled(!workspace.canChangeStorage || !available)
-            Button(copyTitle) { workspace.copy(fromLeft: left) }.buttonStyle(.borderedProminent)
+            Button(copyTitle) { workspace.copy(fromLeft: left) }.buttonStyle(SkiffPrimaryButtonStyle())
                 .disabled(!workspace.canCopy(fromLeft: left)).frame(maxWidth: .infinity)
         }.padding(18)
     }

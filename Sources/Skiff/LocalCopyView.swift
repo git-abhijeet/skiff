@@ -81,7 +81,7 @@ struct LocalCopyPane: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label(volume == nil ? "Laptop folder" : "USB / external drive", systemImage: volume == nil ? "laptopcomputer" : "externaldrive")
                     .font(.title3.bold())
@@ -109,20 +109,18 @@ struct LocalCopyPane: View {
                     Button("Refresh drives") { model.refreshVolumes() }
                 } label: { Label("External drives", systemImage: "externaldrive") } }
                 Spacer(minLength: 0)
+                if !showDriveMenu { layoutPicker }
             }.buttonStyle(.borderless)
-            Picker(left ? "Left pane view" : "Right pane view", selection: grid) {
-                Label("List", systemImage: "list.bullet").tag(false)
-                Label("Grid", systemImage: "square.grid.2x2").tag(true)
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 150)
-            .accessibilityLabel(left ? "Left pane view" : "Right pane view")
-            .help("Switch this pane between List and Grid. Its preference is remembered.")
+            if showDriveMenu { layoutPicker }
             if let error { Text(error).font(.caption).foregroundStyle(.red).lineLimit(3) }
-            fileBrowser
+            fileBrowser.scrollContentBackground(.hidden).background(SkiffPalette.recessed, in: RoundedRectangle(cornerRadius: 10))
             .overlay {
                 if files.isEmpty && error == nil {
-                    Text("This folder is empty.\nChoose a folder or external drive above.")
-                        .multilineTextAlignment(.center).foregroundStyle(.secondary).allowsHitTesting(false)
+                    VStack(spacing: 12) {
+                        Image(systemName: "tray").font(.system(size: 34, weight: .light)).foregroundStyle(SkiffPalette.cyan.opacity(0.6))
+                        Text("This folder is empty").font(.headline)
+                        Text("Choose a folder or external drive above.").font(.caption).foregroundStyle(.secondary)
+                    }.multilineTextAlignment(.center).allowsHitTesting(false)
                 }
             }
             .frame(maxHeight: .infinity)
@@ -133,7 +131,7 @@ struct LocalCopyPane: View {
             }
             selectionSizeFooter
             Button(copyTitle ?? (left ? "Copy selected to right →" : "← Copy selected to left")) { if let copyAction { copyAction() } else { model.copySelected(fromLeft: left) } }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SkiffPrimaryButtonStyle())
                 .disabled(copyAllowed.map { !$0 } ?? (selected.wrappedValue.isEmpty || error != nil))
                 .frame(maxWidth: .infinity)
         }
@@ -143,6 +141,15 @@ struct LocalCopyPane: View {
     }
 
     private var selectionSize: String { left ? model.leftSelectionSize : model.rightSelectionSize }
+
+    private var layoutPicker: some View {
+        Picker(left ? "Left pane view" : "Right pane view", selection: grid) {
+            Label("List", systemImage: "list.bullet").tag(false)
+            Label("Grid", systemImage: "square.grid.2x2").tag(true)
+        }.pickerStyle(.segmented).labelsHidden().frame(width: 130)
+            .accessibilityLabel(left ? "Left pane view" : "Right pane view")
+            .help("Switch this pane between List and Grid. Its preference is remembered.")
+    }
 
     private var selectionSizeFooter: some View {
         HStack(spacing: 6) {
