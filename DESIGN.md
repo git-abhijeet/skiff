@@ -1,24 +1,28 @@
 # Skiff Native Design System
 
 ## 1. Atmosphere & Identity
-A native macOS file utility. Preserve the existing two-pane structure, clear
-folder paths, familiar controls, and visible copy safety. No visual redesign.
+A consistent navy-and-blue Skiff identity across Mac, Windows, Android and
+iPhone. Desktop keeps its two-pane workspace; mobile uses full-width task
+screens. Preserve clear paths, native interaction and visible copy safety.
 
 ## 2. Color
-Use SwiftUI semantic background, primary, secondary, quaternary, accent,
-system blue for folders and system green for verified success. Errors use
-system red plus explicit text. Native controls own selection and focus colors.
+Use navy `#080E1C`, slate `#121D30`, borders `#25354F`, electric blue `#3173FF`
+and cyan `#5ED4FF`. Primary text is near-white, secondary text muted blue-grey.
+Native selection/focus remains visible. Green means verified completion; errors
+use red plus explicit text. No decorative fake devices, progress or speed data.
 
 ## 3. Typography
 Use native title2/title3 bold for headings, callout/body for actions and status,
 caption for file counts and paths. Paths use system monospaced caption. Numeric
-progress uses monospaced digits. Inherit system light/dark appearance.
+progress uses monospaced digits. The initial cross-platform visual direction is
+dark; system accessibility text sizes and reduced-motion preferences still apply.
 
 ## 4. Spacing & Layout
-Existing pane padding is 18 points; pane stack spacing is 12, compact rows 8,
-status padding 16 and cards 12. Two equal panes are separated by a native
-Divider. Each file List owns scrolling; headers and copy actions stay visible.
-The minimum workspace window is 920 by 680 points. The unified workspace preserves this desktop-only
+Pane padding is 18 points; pane stack spacing is 12, compact rows 8 and status
+padding 18. Two equal desktop cards sit in a navy workspace with 16-point gaps
+and 24-point outer margins. Each List owns scrolling; headers and copy actions
+stay visible. Windows follows the same hierarchy with its native Swing controls.
+The minimum Mac workspace window is 1020 by 760 points. The unified workspace preserves this desktop-only
 layout; phone-sized breakpoints do not apply to this macOS application.
 
 ## 5. Components
@@ -71,8 +75,10 @@ row. Grid tiles stay plain Buttons with the same simultaneous double-click, and
 the whole tile label is the hit area on both local and remote panes.
 
 ## 7. Depth & Surface
-Native system backgrounds, List surfaces, Divider and quaternary status cards.
-No new shadows, accent outlines, decorative gradients or custom themes.
+Navy page backgrounds, rounded slate workspace cards, subtle one-point borders
+and inset browser surfaces. Use restrained blue emphasis for primary actions;
+gradients are confined to the mobile hero surface. Avoid gratuitous shadows,
+glowing panels and excessive decoration. Native controls retain their semantics.
 
 ## 8. Accessibility Constraints & Accepted Debt
 Controls have visible labels; icon-only navigation has help and accessibility
@@ -81,10 +87,39 @@ New local-copy panes reuse one implementation. Desktop automation and
 independent visual review require available tooling; unavailable checks must
 be reported, never marked passed. No new accessibility debt is accepted here.
 
+## Android Companion
+The Android home and file workspace use a navy background (`#080E1C`), slate
+surfaces (`#121D30`), electric-blue primary actions (`#3173FF`), cyan highlights
+(`#5ED4FF`), white primary text and muted blue-grey secondary text. The app icon
+is the approved S flow mark. The same palette and card hierarchy apply on Mac,
+Windows and iPhone, adapted to their native controls and screen geometry.
+
+Home prioritises Send and Receive cards. Keep file-access onboarding visible
+only until granted, with a clear explanation of shared-storage scope. Hide
+private bearer links until explicitly revealed. Put connection instructions and
+sharing permissions behind labelled expandable sections. Sharing state comes
+from the real foreground service, not decorative nearby-device or speed data.
+Deletion stays off by default; active-session permissions cannot be edited.
+
+On phones, the file workspace presents full-width Send and Receive source tabs
+instead of two cramped columns. Both folders remain selected independently;
+show the actual destination path above the browser. Tap selects, hold opens a
+folder, and explicit copy actions show the selected item count. More contains
+new-folder and confirmed permanent-deletion actions. Queue controls appear only
+when relevant. The transport, verification, overwrite protection and cancellation
+rules do not change with the visual styling.
+
+Use density-independent spacing, scalable sp text, system-bar/cutout insets,
+native accessible checked rows and at least 48dp touch targets. Disabled actions
+must look disabled. Scroll the home screen rather than clipping large text.
+Keep the actual camera preview and permission prompts native.
+
 ## iPhone Development Companion
-Use native NavigationStack, List sections, buttons, PhotosPicker and Files
-importer; inherit iOS appearance and Dynamic Type. The app presents itself as
-Skiff. A single remote browser
+Use native NavigationStack, List sections, buttons, PhotosPicker, Files importer
+and Dynamic Type in the shared dark palette. Connect, Send, Receive and Saved
+tabs separate setup, imports, remote browsing and verified copies. The Connect
+screen carries the approved S mark and matching branded cards. The app presents
+itself as Skiff. A single remote browser
 shows the paired device, storage choice, current folder, selectable files and
 explicit Receive selected / Send imported files actions. Folder taps navigate;
 file taps only change selection. Incoming files live under On My iPhone /
@@ -102,36 +137,33 @@ too: display names, `PRODUCT_NAME`, executables, bundle identifiers, the Android
 package, the `skiff` URL scheme and target/module names. The app-owned Outbox,
 Received and Recovery folder paths are unchanged.
 
-**Palette.** Ocean is the field: `#0E5165` surface, `#083B4B` body, `#04202A`
-depth, composed as one vertical gradient so the icon reads as light above and
-water below. `#F7F1E4` warm ivory is the only light; it runs from `#FFFDF8` on
-the paper down to `#E4D9C4` at the turn of the hull. `#F2A33C` citrus is an
-accent, not a colour; it is allowed exactly two appearances, the waterline
-stripe along the keel and the folded page corner (`#F8B65F` to `#DB8822`), and
-it never becomes an outline, a border or a second field. Water is ivory at
-7-20% alpha, and a 22%-opacity citrus radial sits ahead of the bow as sky.
+**Palette.** The approved app icon uses luminous cyan-to-blue ribbons on
+near-black navy. Preserve the master image's colour and lighting; do not
+recolour it with the older ocean/ivory/citrus banner palette.
 
 **Geometry.** 1024x1024, full bleed, square corners. iOS applies the squircle
-mask, so the artwork ships with **no pre-rounded corners and no transparency**:
-an opaque 8-bit sRGB PNG with no alpha channel. The mark stays inside a centred
-768pt safe box. Dimension comes from gradients and one shaded plane, never from
-drop shadows, strokes or accent outlines.
+mask, so the iOS artwork ships with **no pre-rounded corners and no transparency**:
+an opaque 8-bit sRGB PNG with no alpha channel. Keep the complete mark centred
+and preserve its proportions. Dimension comes from the approved satin ribbon
+surfaces and lighting, not additional effects.
+Mac and Windows derivatives use a rounded tile with a transparent outer margin.
+Android uses an inset bitmap foreground, navy background and monochrome alpha
+silhouette for themed icons; Android owns the launcher mask.
 
-**Imagery.** Original vector artwork only: a sheet of paper, corner folded,
-riding a skiff hull that points forward across water. It carries no letters,
-no emoji, no system glyph, no third-party logo and no folder-plus-arrows
-mashup. The silhouette is two ivory masses (hull and page), so the icon is
-identifiable as a ship carrying a file before any detail resolves.
+**Imagery.** Two sculptural interlocking ribbon curves form an abstract S flow
+mark, suggesting exchange between devices. No boat, document, folder, wordmark,
+stock transfer arrows or additional decorative elements. The user approved this
+AI-generated master after rejecting the boat design.
 
 **Minimum-size legibility.** The icon is designed at its 60pt home-screen
-rendition, not at 1024. No feature carries meaning below 40px at 1024 scale
-(~2.3px at 60pt), the mark never exceeds three distinguishable elements, and
-the page fold and water lines are allowed to dissolve into tone at small size
-without changing what the icon is. Every change is reviewed at both sizes.
+rendition, not just at 1024. The S silhouette must remain distinct when surface
+lighting resolves into flat colour. Review full size and reduced size, including
+the Android adaptive and themed monochrome masks.
 
-**Source and validation limits.** `iOS/Artwork/skiff-icon.svg` is the editable
-original; `iOS/Artwork/render-icon.swift` rasterises it with the system Swift
-toolchain and WebKit, so the PNG is always reproducible from the vector. Icon
+**Source and validation limits.** `Artwork/skiff-icon.png` is the approved
+master; `Artwork/icon-prompt.txt` records the built-in generation prompt.
+Run `bash Artwork/build-icons.sh` to regenerate every platform derivative
+locally with the system Swift toolchain, ImageIO, iconutil and sips. Icon
 review here is limited to inspecting the rendered PNG at full and reduced size.
 Home-screen appearance under the real iOS mask, Dark/Tinted icon variants, and
 on-device legibility are unverified and must not be reported as passed.
@@ -148,7 +180,8 @@ holds the upper left, the illustration rises to the right, the top-right corner
 notch stays open sky, and the lower-left water is left empty. The wordmark cap
 line and the illustration's highest point share one top line.
 
-**Palette.** The icon palette, unchanged. `#0E5165` / `#083B4B` / `#04202A`
+**Palette.** The banner retains its original palette independently of the new
+app icon: `#0E5165` / `#083B4B` / `#04202A`
 ocean as one vertical field; `#F7F1E4` ivory, ramping `#FFFDF8` to `#E4D9C4`, as
 the only light; citrus with **exactly two appearances** - the transfer wake
 (`#F2A33C`, faded to nothing at its trailing tip) and the turned page corner

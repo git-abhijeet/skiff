@@ -12,9 +12,9 @@ validation limits are listed below.
 
 | Target | Version | Status |
 | --- | --- | --- |
-| macOS 14 or later, Apple silicon and Intel | 0.16.1 | Personal build. Ad-hoc signed, not notarized. |
-| Android 11 or later companion | 1.2.0 | Direct APK install, signed with a private local key. Not on Google Play. |
-| iPhone, iOS 16 or later | 0.1.0 | Development companion. **Unsigned, never installed or tested on a physical iPhone.** |
+| macOS 14 or later, Apple silicon and Intel | 0.17.0 | Personal build. Ad-hoc signed, not notarized. |
+| Android 11 or later companion | 1.3.0 | Direct APK install, signed with a private local key. Not on Google Play. |
+| iPhone, iOS 16 or later | 0.2.0 | Development companion. **Unsigned, never installed or tested on a physical iPhone.** |
 | Windows 10/11 x64 | packaged from this source | Builds and packages deterministically. **Never executed on Windows hardware.** |
 
 There is no App Store or TestFlight distribution, and no binary release is
@@ -154,6 +154,15 @@ Select the phone in either storage menu before following these steps.
 7. Turn USB debugging off when finished.
 
 ## Connect a phone wirelessly
+
+For **laptop-to-laptop pairing**, use **Connections → Computers / pairing link**
+on Mac, or **Share folder** on Windows. The sharing laptop displays an eight-digit
+code. On the other laptop, choose **Connect using code**, enter those digits,
+then approve the connection on the sharing laptop. Both computers must be on
+the same local network. Codes expire after five minutes and work for one
+approved connection; **New pairing code** replaces the previous code. QR codes
+and full pairing links remain under the phone/advanced options. Update both
+laptops to a build with code pairing before using this flow.
 
 Version 0.11 added a companion Android app and QR pairing for shared-router
 Wi-Fi or a phone hotspot. USB remains available.

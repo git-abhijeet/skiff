@@ -25,7 +25,7 @@ README.md for erasure warnings, eligibility limits and pending hardware QA.
 
 1. Open Skiff on both devices and join the same Wi-Fi, phone hotspot or wired local network.
 2. On the device whose files you want to browse, select Connections → Computers / pairing link → Choose folder to share (Mac), or Share folder (Windows). Only that chosen folder is exposed.
-3. For two directly cabled Macs running version 0.14.2 or later, open the computer connection panel on the receiving Mac and select the nearby sharing Mac. This handshake passed local tests but still needs live two-Mac validation. On Wi-Fi or with older versions, use a pairing link or QR. Windows still uses Connect device and a pasted link.
+3. On the other laptop choose **Connect using code** and enter the eight-digit code from the sharing laptop. Approve the named computer on the sharing laptop. Codes expire after five minutes and are single-use; choose **New pairing code** to replace one. Both laptops need an updated build and must be on the same local network. Phone QR codes and full links remain available under the phone/advanced options. Directly cabled Macs can also use nearby-cable discovery; that flow still needs live two-Mac validation.
 4. Browse your own files on the left and the other device's chosen folder on the right. Select and copy, or drag across. The open receiving folder is the destination.
 5. Stop sharing on the hosting device when finished. Closing the connection panel does not stop sharing; quitting the app does.
 
@@ -37,7 +37,15 @@ The existing Mac Connections → Wireless / laptop QR → Android Scan laptop QR
 
 To browse a computer from Android, share a folder on the computer, then scan its QR in Android Skiff or use Connect another device using link. The Android browser shows local and remote panes. Tap an item to select it; hold a folder to open it. Internal storage and portable memory cards are separate choices. Use List / Grid, New folder, Copy selected, or confirmed Delete. A router is optional: a phone hotspot also works without internet.
 
-To browse another Android phone, select Share this phone on the first phone, and scan its sharing QR or paste its link on the second. Install version 1.2 on both for verified resumable copies.
+To browse another Android phone, select Receive files on the first phone, and Scan QR to connect on the second (or paste its private link under Connection options). Version 1.3 adds the navy-and-blue interface and full-width Send / Receive workspace tabs; version 1.2 or later is required on both for verified resumable copies.
+
+In the Android workspace, Send from phone shows local files and Receive from
+device shows remote files. The destination path is shown above the browser;
+browse the other tab to change that destination. Tap to select, hold a folder
+to open, then use the explicit selected-count copy button. More contains folder
+creation and confirmed permanent deletion. Setup and connection instructions
+stay under the home screen's labelled expandable sections. Private links remain
+hidden until explicitly revealed.
 
 On Windows, Android USB connects the phone's authenticated sharing server through the bundled Android USB tool. Enable and authorize USB debugging, select Share this phone on Android, and paste its pairing link into Android USB on Windows. Connect one authorized USB phone at a time. Some Windows/phone combinations may need the phone manufacturer's USB driver. This path is implemented but untested on Windows hardware.
 
@@ -58,6 +66,21 @@ Verification failure discards that application's invalid staged file so a retry 
 Legacy Android wireless peers fall back to the earlier transfer behavior. Direct Mac Android USB remains ADB-based; it now stages and SHA-256 verifies copies, preserves empty folders, and omits macOS AppleDouble metadata sidecars, but it does not gain byte-range recovery. Queues themselves stay in memory; recovery journals persist. Progress is for the current selected item/folder, not the complete queue. Verification/scanning can take time before/after byte copying; hashing adds disk reads, so tiny files and slow storage may transfer less quickly than an unverified copy.
 
 ## Privacy and security
+
+Laptop codes use local UDP discovery on port 46879 and a bounded TCP pairing
+exchange. Discovery does not transmit the code, certificate pin or bearer token.
+Both computers prove knowledge of the code with Bouncy Castle's SRP-6a
+implementation (RFC 5054 3072-bit group, SHA-256). The requesting computer name
+and the full pairing credential are protected by AES-256-GCM using the resulting
+session key. Credentials are released only after the sharing laptop approves
+the request. Codes expire after five minutes, are consumed once approved, and
+are replaced by New pairing code; attempts and concurrent requests are bounded.
+File transfers continue to use the existing pinned TLS protocol and selected
+share permissions. Code pairing uses no internet service. Guest Wi-Fi isolation
+or a firewall blocking local discovery can prevent code discovery; the existing
+full-link flow remains available. Only one code-sharing session per computer can
+listen on the discovery port at a time. Native Windows firewall and interaction
+testing remains a release gate.
 
 File contents travel over certificate-pinned TLS with a random bearer token. Computer servers expose only the selected directory, reject traversal and symbolic links, and use virtual paths so other filesystem directories are inaccessible. Computer identity keys and recovery journals stay in local app data. Treat a pairing QR/link as a private credential: its holder receives the read/write/delete permissions selected by the host. Uploads are enabled by default; permanent deletion is disabled by default. While a folder is shared on Mac 0.14.2, a directly connected cable peer can also obtain that link through local discovery; Wi-Fi peers cannot use that discovery route. Sharing is off until you choose a folder. No cloud storage, subscriptions, uploads to public services or telemetry are added.
 
