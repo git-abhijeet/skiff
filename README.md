@@ -106,6 +106,10 @@ resume for these local copies. Keep the source unchanged and the drive connected
 until copying and verification finish. FAT32 cannot store a single file of 4 GiB
 or larger. Symlinks and filenames containing tabs/newlines are not supported.
 macOS AppleDouble metadata sidecars are omitted, like verified phone USB copies.
+Local copies keep each item's permission bits (so scripts stay executable) and
+modification dates. Extended attributes such as Finder tags and comments are kept
+when the destination stores them natively (APFS, HFS+), and skipped on FAT/exFAT so
+no `._` files appear. Ownership, ACLs and locked/hidden flags are not copied.
 
 External choices and queued phone jobs retain their selected volume identity.
 A disconnect/replacement blocks copying instead of substituting another drive.

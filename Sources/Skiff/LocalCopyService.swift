@@ -64,6 +64,8 @@ enum LocalCopyService {
             let stage = parent.appendingPathComponent(".skiff-stage-\(UUID().uuidString)", isDirectory: true)
             try manager.createDirectory(at: stage, withIntermediateDirectories: false)
             let stagedItem = stage.appendingPathComponent(plan.source.lastPathComponent)
+            let keepAttributes = supportsNativeExtendedAttributes(parent)
+            var directories: [(source: URL, target: String)] = []
             do {
                 for entry in plan.manifest.entries {
                     try validateStorage()
@@ -73,11 +75,15 @@ enum LocalCopyService {
                     switch entry.kind {
                     case .directory:
                         try manager.createDirectory(at: target, withIntermediateDirectories: false)
+                        if keepAttributes { try copyExtendedAttributes(source, to: target) }
+                        directories.append((source, entry.relativePath))
                     case .file:
                         try copyFile(source, to: target, expectedSize: entry.size) { count in
                             copied += count
                             try progress(Update(phase: .copying, name: plan.source.lastPathComponent, copiedBytes: copied, totalBytes: total))
                         }
+                        if keepAttributes { try copyExtendedAttributes(source, to: target) }
+                        try copyPermissionsAndDates(source, to: target)
                     }
                 }
                 try Task.checkCancellation()
@@ -93,8 +99,15 @@ enum LocalCopyService {
                 }
                 try Task.checkCancellation()
                 try validateStorage()
-                try publish(stagedItem, as: parent.appendingPathComponent(plan.source.lastPathComponent))
+                let published = parent.appendingPathComponent(plan.source.lastPathComponent)
+                try publish(stagedItem, as: published)
                 try manager.removeItem(at: stage)
+                // Folder permissions and dates go on last, deepest first: adding children changes a
+                // folder's date, and a read-only folder must not block copying or cleanup.
+                for directory in directories.reversed() {
+                    let target = directory.target.isEmpty ? published : published.appendingPathComponent(directory.target)
+                    try copyPermissionsAndDates(directory.source, to: target)
+                }
             } catch {
                 if manager.fileExists(atPath: stage.path) {
                     do { try manager.removeItem(at: stage) }
@@ -126,6 +139,27 @@ enum LocalCopyService {
         }
         guard count == expectedSize else { throw BridgeError.message("The source size changed during the copy.") }
         try output.synchronize()
+    }
+
+    /// Copies preserve POSIX permission bits (e.g. executable scripts) and modification dates.
+    /// Ownership, ACLs and file flags are not copied: they belong to the source account or volume.
+    static func copyPermissionsAndDates(_ source: URL, to target: URL) throws {
+        var info = stat()
+        guard lstat(source.path, &info) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        guard chmod(target.path, info.st_mode & 0o777) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        var times = [info.st_atimespec, info.st_mtimespec]
+        guard utimensat(AT_FDCWD, target.path, &times, AT_SYMLINK_NOFOLLOW) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+    }
+
+    /// Extended attributes (Finder tags, comments, resource forks) are kept only on volumes that
+    /// store them natively; elsewhere macOS would add visible "._" sidecar files.
+    static func supportsNativeExtendedAttributes(_ folder: URL) -> Bool {
+        pathconf(folder.path, _PC_XATTR_SIZE_BITS) > 0
+    }
+
+    static func copyExtendedAttributes(_ source: URL, to target: URL) throws {
+        let result = copyfile(source.path, target.path, nil, copyfile_flags_t(COPYFILE_XATTR | COPYFILE_NOFOLLOW))
+        guard result == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
     }
 
     private static func publish(_ source: URL, as destination: URL) throws {

@@ -26,6 +26,43 @@ final class LocalCopyTests: XCTestCase {
         XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: target.path).contains { $0.hasPrefix(".skiff-stage-") })
     }
 
+    func testPreservesPermissionsDatesAndExtendedAttributes() throws {
+        let root = try fixture()
+        defer {
+            _ = chmod(root.appendingPathComponent("target/Tools/locked").path, 0o755)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let source = root.appendingPathComponent("Tools")
+        let target = root.appendingPathComponent("target")
+        try FileManager.default.createDirectory(at: source.appendingPathComponent("locked"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: false)
+        let script = source.appendingPathComponent("run.sh")
+        try Data("#!/bin/sh\necho ok\n".utf8).write(to: script)
+        try Data("inside".utf8).write(to: source.appendingPathComponent("locked/file.txt"))
+        XCTAssertEqual(chmod(script.path, 0o750), 0)
+        let date = Date(timeIntervalSince1970: 1_600_000_000)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: script.path)
+        let note = Array("Finder comment".utf8)
+        XCTAssertEqual(setxattr(script.path, "com.example.skiff-test", note, note.count, 0, 0), 0)
+        let folderDate = Date(timeIntervalSince1970: 1_500_000_000)
+        try FileManager.default.setAttributes([.modificationDate: folderDate, .posixPermissions: 0o555], ofItemAtPath: source.appendingPathComponent("locked").path)
+        defer { _ = chmod(source.appendingPathComponent("locked").path, 0o755) }
+
+        try LocalCopyService.copy(sources: [source], into: target)
+
+        let copiedScript = target.appendingPathComponent("Tools/run.sh")
+        let attributes = try FileManager.default.attributesOfItem(atPath: copiedScript.path)
+        XCTAssertEqual((attributes[.posixPermissions] as? NSNumber)?.intValue, 0o750, "Executable permission lost")
+        XCTAssertEqual((attributes[.modificationDate] as? Date)?.timeIntervalSince1970, date.timeIntervalSince1970)
+        var copiedNote = [UInt8](repeating: 0, count: 64)
+        let length = getxattr(copiedScript.path, "com.example.skiff-test", &copiedNote, copiedNote.count, 0, 0)
+        XCTAssertEqual(length, note.count, "Extended attribute lost")
+        XCTAssertEqual(Array(copiedNote.prefix(max(0, length))), note)
+        let folder = try FileManager.default.attributesOfItem(atPath: target.appendingPathComponent("Tools/locked").path)
+        XCTAssertEqual((folder[.posixPermissions] as? NSNumber)?.intValue, 0o555, "Read-only folder permission lost")
+        XCTAssertEqual((folder[.modificationDate] as? Date)?.timeIntervalSince1970, folderDate.timeIntervalSince1970)
+    }
+
     func testExistingDestinationBlocksEntireBatchBeforeCopying() throws {
         let root = try fixture()
         defer { try? FileManager.default.removeItem(at: root) }
