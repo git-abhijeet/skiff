@@ -11,7 +11,8 @@ chmod 700 "$project_dir/signing"
 "$java_dir/bin/jar" cf "$build_dir/classes.jar" -C "$build_dir/classes" .
 "$java_dir/bin/java" -cp "$android_tools/android-15/lib/d8.jar" com.android.tools.r8.D8 --lib "$android_tools/android-35/android.jar" --min-api 30 --output "$build_dir/dex" "$build_dir/classes.jar" "$android_tools/zxing.jar"
 chmod +x "$android_tools/android-15/aapt2" "$android_tools/android-15/zipalign"
-"$android_tools/android-15/aapt2" link --manifest "$project_dir/AndroidManifest.xml" -I "$android_tools/android-35/android.jar" -o "$build_dir/unsigned.apk"
+"$android_tools/android-15/aapt2" compile --dir "$project_dir/res" -o "$build_dir/resources.zip"
+"$android_tools/android-15/aapt2" link --manifest "$project_dir/AndroidManifest.xml" -I "$android_tools/android-35/android.jar" "$build_dir/resources.zip" -o "$build_dir/unsigned.apk"
 python3 - "$build_dir" "$project_dir" <<'PY'
 from pathlib import Path
 import sys,zipfile

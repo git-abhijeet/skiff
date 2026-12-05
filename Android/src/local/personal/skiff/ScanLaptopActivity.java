@@ -24,11 +24,11 @@ public class ScanLaptopActivity extends Activity implements TextureView.SurfaceT
  long lastFrame=0;
  @Override public void onCreate(Bundle saved) {
   super.onCreate(saved);
-  LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(24,48,24,24);
-  TextView title=new TextView(this);title.setText("Scan laptop QR");title.setTextSize(24);body.addView(title);
-  status=new TextView(this);status.setText("Point your phone camera at the QR in Skiff on your Mac.");status.setTextSize(16);body.addView(status);
-  preview=new TextureView(this);preview.setSurfaceTextureListener(this);body.addView(preview,new LinearLayout.LayoutParams(-1,0,1));
-  Button cancel=new Button(this);cancel.setText("Cancel");cancel.setOnClickListener(v->finish());body.addView(cancel);setContentView(body);
+  LinearLayout body=SkiffTheme.column(this);
+  TextView title=SkiffTheme.text(this,"Scan a Skiff QR",26,SkiffTheme.TEXT,true);body.addView(title);
+  status=SkiffTheme.text(this,"Point your camera at the QR shown by Skiff on the other device.",15,SkiffTheme.MUTED,false);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);SkiffTheme.add(body,status,10);
+  preview=new TextureView(this);preview.setContentDescription("Camera preview for scanning a Skiff pairing QR");preview.setSurfaceTextureListener(this);LinearLayout.LayoutParams cameraLayout=new LinearLayout.LayoutParams(-1,0,1);cameraLayout.topMargin=SkiffTheme.dp(this,20);cameraLayout.bottomMargin=SkiffTheme.dp(this,16);body.addView(preview,cameraLayout);
+  body.addView(SkiffTheme.button(this,"Cancel scanning",false,()->finish()));setContentView(body);SkiffTheme.install(this,body,20);
   worker=new HandlerThread("Skiff-QR-camera");worker.start();background=new Handler(worker.getLooper());
   if(checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.CAMERA},1);
  }

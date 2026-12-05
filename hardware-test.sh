@@ -92,7 +92,7 @@ cp "$project_dir/Android/AndroidManifest.xml" \
    "$project_dir/Android/build.sh" \
    "$project_dir/Android/test-apk-build.sh" \
    "$work/Android/"
-cp -R "$project_dir/Android/src" "$project_dir/Android/tests" "$work/Android/"
+cp -R "$project_dir/Android/src" "$project_dir/Android/tests" "$project_dir/Android/res" "$work/Android/"
 mkdir -p "$work/Android/signing"
 if [ -d "$project_dir/Android/signing" ]; then
     cp -R "$project_dir/Android/signing/." "$work/Android/signing/"
