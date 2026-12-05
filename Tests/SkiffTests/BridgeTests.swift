@@ -525,6 +525,19 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(parser.consume("\r[100%] complete"), 1)
     }
 
+    @MainActor func testFullByteProgressWaitsForVerification() {
+        XCTAssertEqual(BridgeModel.itemFraction(0.5), 0.5)
+        XCTAssertEqual(BridgeModel.itemFraction(1), 0.99)
+        let model = BridgeModel(verifyUSBTransfers: false)
+        model.transferring = true
+        model.prepareItem("video.mp4", index: 0, count: 1)
+        model.receiveProgress("[ 40%] video.mp4")
+        XCTAssertEqual(model.progress, 0.4)
+        model.receiveProgress("\r[100%] video.mp4")
+        XCTAssertEqual(model.progress, 0.99, "A full bar must wait until the copy is verified")
+        XCTAssertEqual(model.status, "Checking video.mp4…")
+    }
+
     func testTransferRunnerUsesTerminalForLiveProgress() throws {
         let output = try CommandRunner().run("/bin/sh", ["-c", "if [ -t 2 ] && [ \"$TERM\" = xterm-256color ]; then printf '[ 25%%] copying\\r[100%%] done\\n' >&2; else echo NO_TERMINAL; exit 1; fi"], output: { _ in })
         XCTAssertTrue(output.contains("[ 25%]"))

@@ -285,8 +285,15 @@ import Darwin
 
     func receiveProgress(_ text: String) {
         guard transferring, !batchCancelled else { return }
-        if let value = progressParser.consume(text) { progress = max(progress ?? 0, value) }
+        guard let value = progressParser.consume(text) else { return }
+        progress = max(progress ?? 0, Self.itemFraction(value))
+        // All bytes are sent, but the copy is not safe until verification finishes.
+        if value >= 1, !transferName.isEmpty { status = "Checking \(transferName)…" }
     }
+
+    /// Byte progress for an item in flight. Completion (1.0) is reserved for the end of the batch,
+    /// so a full bar never appears while files are still being verified.
+    nonisolated static func itemFraction(_ value: Double) -> Double { min(0.99, max(0, value)) }
 
     func connect(allowAutomaticSelection: Bool = true) {
         guard !busy else { return }
