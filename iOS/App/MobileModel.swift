@@ -15,7 +15,7 @@ final class MobileModel: ObservableObject {
     @Published var selectedImports: Set<URL> = []
     @Published var received: [URL] = []
     @Published var busy = false
-    @Published var status = "On Android, choose Share this phone. Join the same Wi-Fi on both phones, then scan its QR or paste its link here."
+    @Published var status = "On Android, choose Receive files; on Mac or Windows, share a folder. Join the same Wi-Fi, then scan its Skiff QR or use a private pairing link."
     @Published var errorMessage: String?
     @Published var fraction: Double?
     @Published var speed: Double?
@@ -121,7 +121,7 @@ final class MobileModel: ObservableObject {
                 _ = try await peer.receive(path: file.path, into: ImportStore.received, progress: self.reporter())
             }
             self.generation = UUID(); self.fraction = 1; self.selection = []
-            self.status = "Received \(files.count) file(s) - SHA-256 verified. Android originals were kept."
+            self.status = "Received \(files.count) file(s) - SHA-256 verified. Source originals were kept."
         }
     }
 
@@ -150,7 +150,7 @@ final class MobileModel: ObservableObject {
                 try Task.checkCancellation()
                 self.selectedImports.insert(imported)
             }
-            self.status = "Files ready to send. Choose a destination folder on Android, then Send selected."
+            self.status = "Files ready to send. Choose the paired device’s destination folder in Receive, then send from the Send tab."
         }
     }
 

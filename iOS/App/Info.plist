@@ -9,8 +9,8 @@
     <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>LSRequiresIPhoneOS</key><true/>
-    <key>NSLocalNetworkUsageDescription</key><string>Transfer the files you choose directly with your paired Android phone on the local Wi-Fi network.</string>
-    <key>NSCameraUsageDescription</key><string>Scan the private Skiff pairing QR displayed on your Android phone.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Transfer the files you choose directly with your paired device on the local Wi-Fi network.</string>
+    <key>NSCameraUsageDescription</key><string>Scan the private Skiff pairing QR displayed on your other device.</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>Save a received photo or video to your library when you choose that action in the share sheet.</string>
     <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
     <key>UIFileSharingEnabled</key><true/>

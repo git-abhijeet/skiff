@@ -21,7 +21,7 @@ final class CameraController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         message.numberOfLines = 0; message.textAlignment = .center
-        message.text = "Point the camera at the sharing QR on Android. You can also cancel and paste its pairing link."
+        message.text = "Point the camera at the sharing QR on your other device. You can also cancel and use its private pairing link."
         message.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(message)
         NSLayoutConstraint.activate([
@@ -40,7 +40,7 @@ final class CameraController: UIViewController {
         }
         Task { [self] in
             guard await AVCaptureDevice.requestAccess(for: .video) else {
-                message.text = "Camera permission was not granted. Cancel and paste the Android pairing link, or enable camera access in Settings."
+                message.text = "Camera permission was not granted. Cancel and use a private pairing link, or enable camera access in Settings."
                 return
             }
             let preview = AVCaptureVideoPreviewLayer(session: engine.session)

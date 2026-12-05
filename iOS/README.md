@@ -19,7 +19,7 @@ Android.
 
 ## What this first version does
 
-- Android hosts its existing **Share this phone** session. The iPhone connects
+- Android hosts its **Receive files** sharing session. The iPhone connects
   by scanning Android's QR or pasting its private pairing link.
 - The iPhone can browse Android storage, receive individual selected files,
   and send selected Files/Photos/videos to the displayed Android folder.
@@ -68,25 +68,35 @@ The unsigned `.app` cannot be installed normally on an iPhone and is not an
 IPA, TestFlight build, or App Store submission. It is not the Mac application.
 The existing installed Mac and Android apps are not modified by this script.
 
-## App icon
+## Interface
 
-The icon is original artwork for this project. Nothing is traced, downloaded,
-or generated remotely, and it contains no third-party mark.
+Version 0.2 uses the shared navy-and-electric-blue design. Connect contains QR
+and private-link pairing; Send contains Files/Photos imports and the Outbox;
+Receive contains the paired device's storage browser and destination choice;
+Saved contains received copies and native share actions. The live transfer bar
+keeps progress, speed and cancellation visible while working. iPhone hosting is
+still unavailable; this redesign does not add new transfer capabilities.
+
+## App icon assets
+
+The icon is the cyan-blue S flow mark approved in chat, created with the
+built-in image-generation tool. Its master and exact prompt are saved locally.
 
 ```text
-iOS/Artwork/skiff-icon.svg                              editable original
-iOS/Artwork/render-icon.swift                           renderer
+Artwork/skiff-icon.png                                  approved master
+Artwork/icon-prompt.txt                                 generation prompt
+Artwork/build-icons.sh                                  all-platform exporter
+Artwork/render-platform-icons.swift                    platform exporter
 iOS/App/Assets.xcassets/AppIcon.appiconset/Skiff-1024.png   rendered icon
 ```
 
-Edit the SVG, then regenerate the PNG in place:
+After an approved master update, regenerate every platform icon:
 
 ```sh
-swift iOS/Artwork/render-icon.swift iOS/Artwork/skiff-icon.svg \
-    iOS/App/Assets.xcassets/AppIcon.appiconset/Skiff-1024.png 1024
+bash Artwork/build-icons.sh
 ```
 
-The renderer uses only the system Swift toolchain, WebKit and ImageIO, so there
+The exporter uses only the system Swift toolchain, ImageIO and Mac utilities, so there
 is nothing to install and no network access involved. It writes an opaque
 1024x1024 8-bit sRGB PNG with no alpha channel and square corners, which is
 what the single-size iOS app icon slot requires; iOS applies its own rounded
