@@ -19,6 +19,8 @@ final class LaptopPairingTests: XCTestCase {
     }
     func testPhoneScansLaptopInvitationAndEncryptedOfferConnects() async throws {
         guard let java = ProcessInfo.processInfo.environment["SKIFF_TEST_JAVA"] else { throw XCTSkip("Opt in to the disposable Android-server pairing fixture.") }
+        guard let tools = ProcessInfo.processInfo.environment["SKIFF_ANDROID_TOOLS"], !tools.isEmpty else { throw XCTSkip("Set SKIFF_ANDROID_TOOLS to the verified Android tools directory to run the pairing fixture.") }
+        let toolsDirectory = URL(fileURLWithPath: tools)
         let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -36,7 +38,7 @@ final class LaptopPairingTests: XCTestCase {
         defer { receiver.stop() }
         await fulfillment(of: [ready], timeout: 5)
         let server = Process(); server.executableURL = URL(fileURLWithPath: java)
-        server.arguments = ["-cp", project.appendingPathComponent("Android/build/server-tests").path + ":/private/tmp/skiff-android-tools/json.jar:/private/tmp/skiff-android-tools/zxing.jar", "local.personal.skiff.FixtureServer", project.appendingPathComponent("Android/build/fixture.p12").path, root.path, qrFile.path]
+        server.arguments = ["-cp", [project.appendingPathComponent("Android/build/server-tests").path, toolsDirectory.appendingPathComponent("json.jar").path, toolsDirectory.appendingPathComponent("zxing.jar").path].joined(separator: ":"), "local.personal.skiff.FixtureServer", project.appendingPathComponent("Android/build/fixture.p12").path, root.path, qrFile.path]
         let stderr = Pipe(); server.standardOutput = Pipe(); server.standardError = stderr; try server.run()
         defer { stopTestProcess(server) }
         await fulfillment(of: [offered], timeout: 15)

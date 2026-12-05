@@ -223,7 +223,7 @@ Only shared storage is supported. This is not a full-device backup and cannot co
 
 ## Build and test
 
-Full Xcode 27.1 with an iOS SDK, Swift 6.4 and macOS 14 or later are required.
+Full Xcode 27.2 with an iOS SDK, Swift 6.4 and macOS 14 or later are required.
 The release build uses checksum-pinned Android tools, dependencies and Temurin
 JDKs. [TOOLCHAIN.md](TOOLCHAIN.md) lists the exact pinned versions, the expected
 local tool layout and what each test suite does and does not prove.

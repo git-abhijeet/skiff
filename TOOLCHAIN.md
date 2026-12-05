@@ -7,7 +7,7 @@ their installed metadata before any release build.
 ## Required
 
 - macOS 14 or later.
-- Full Xcode 27.1 (build 27A9275), selected with `xcode-select`. The standalone Command
+- Full Xcode 27.2 (build 27B52), selected with `xcode-select`. The standalone Command
   Line Tools package is insufficient because it does not include the SwiftUI
   macro plugin used by the app.
 - Swift 6.4, using the Swift 5.9 package language mode declared by

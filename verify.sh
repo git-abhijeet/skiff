@@ -115,6 +115,7 @@ passed desktop-code-pairing
 
 echo "Swift tests"
 export SKIFF_TEST_JAVA="$java_home/bin/java"
+export SKIFF_ANDROID_TOOLS="$android_tools"
 export SKIFF_PEER_JAVA="$project_dir/Desktop/build/runtime/bin/java"
 export SKIFF_PEER_JAR="$project_dir/Desktop/build/Skiff-Peer.jar"
 swift test --package-path "$project_dir" --scratch-path /private/tmp/skiff-verify-swift

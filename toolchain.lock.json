@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "xcode": {
-    "version": "27.1",
-    "build": "27A9275",
+    "version": "27.2",
+    "build": "27B52",
     "swift": "6.4"
   },
   "java": {
