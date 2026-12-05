@@ -55,7 +55,10 @@ public class BridgeServer {
         String line(InputStream in)throws IOException{return BridgeHttp.line(in);}
         void reply(OutputStream out,int code,String type,byte[] data)throws IOException{BridgeHttp.reply(out,code,type,data);}
         void headers(OutputStream out,int code,String type,long size)throws IOException{BridgeHttp.headers(out,code,type,size);}
-        void remove(File f)throws Exception {if(f.isDirectory()){File[] c=f.listFiles();if(c==null)throw new IOException("Cannot read folder");for(File child:c){resolve(virtual(child));remove(child);}}if(!f.delete())throw new IOException("Could not delete "+f.getName());}
+        void remove(File f)throws Exception {if(f.isDirectory()){File[] c=f.listFiles();if(c==null)throw new IOException("Cannot read folder");for(File child:c){
+            // Staged uploads inside a removed folder go with it; their names are otherwise unreachable.
+            if(child.getName().startsWith(".skiff-transfer-")&&!java.nio.file.Files.isSymbolicLink(child.toPath())&&child.isFile()){if(!child.delete())throw new IOException("Could not delete staged upload");continue;}
+            resolve(virtual(child));remove(child);}}if(!f.delete())throw new IOException("Could not delete "+f.getName());}
         void handle(Socket socket) {
             try {
                 socket.setTcpNoDelay(true);

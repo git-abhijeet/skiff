@@ -62,7 +62,8 @@ public final class PeerClient implements AutoCloseable {
         if(offset<0||offset>size)throw new IOException("Invalid recovery offset");if(progress!=null)progress.update(offset,size);
         HttpsURLConnection c=open("file",path,"PUT");recoveryHeaders(c,id,expected,size);c.setRequestProperty("X-Skiff-Offset",String.valueOf(offset));c.setDoOutput(true);c.setFixedLengthStreamingMode(size-offset);
         try(OutputStream out=c.getOutputStream();InputStream in=new BufferedInputStream(new FileInputStream(source))){long skip=offset;while(skip>0){long n=in.skip(skip);if(n==0)throw new EOFException();skip-=n;}byte[] b=new byte[256*1024];int n;long count=offset;while((n=in.read(b))!=-1){check();out.write(b,0,n);count+=n;if(progress!=null)progress.update(count,size);}}
-        success(c);active=null;
+        // A cancel during the last write must not wait for a response on a disconnected request.
+        try{check();success(c);}finally{active=null;}
         if(size!=source.length()||modified!=source.lastModified()||!expected.equals(hash(path).getString("sha256")))throw new IOException("Verification failed or source changed: "+source.getName());
     }
     void recoveryHeaders(HttpsURLConnection c,String id,String hash,long size){c.setRequestProperty("X-Skiff-Transfer",id);c.setRequestProperty("X-Skiff-Sha256",hash);c.setRequestProperty("X-Skiff-Size",String.valueOf(size));}
