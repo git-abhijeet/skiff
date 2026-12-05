@@ -8,6 +8,7 @@
     "desktop-runtime",
     "desktop-protocol-integration",
     "desktop-peer-edge-cases",
+    "desktop-code-pairing",
     "swift-tests",
     "workspace-routing-regression",
     "external-format-policy-tests",

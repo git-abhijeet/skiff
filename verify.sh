@@ -38,7 +38,8 @@ for required in \
     android-15/lib/d8.jar \
     android-15/lib/apksigner.jar \
     json.jar \
-    zxing.jar
+    zxing.jar \
+    bcprov.jar
 do
     [ -f "$android_tools/$required" ] || fail "Missing $android_tools/$required"
 done
@@ -88,7 +89,13 @@ mkdir -p "$test_classes"
     -cp "$project_dir/Desktop/build/Skiff-Peer.jar" \
     -d "$test_classes" \
     "$project_dir/Desktop/tests/PeerIntegration.java" \
-    "$project_dir/Desktop/tests/PeerEdgeCases.java"
+    "$project_dir/Desktop/tests/PeerEdgeCases.java" \
+    "$project_dir/Desktop/tests/CodePairingTests.java" \
+    "$project_dir/Desktop/tests/DesktopIconTests.java"
+"$project_dir/Desktop/build/runtime/bin/java" \
+    -Djava.awt.headless=true \
+    -cp "$test_classes:$project_dir/Desktop/build/Skiff-Peer.jar" \
+    local.personal.skiff.DesktopIconTests
 "$project_dir/Desktop/build/runtime/bin/java" \
     -cp "$test_classes:$project_dir/Desktop/build/Skiff-Peer.jar" \
     local.personal.skiff.PeerIntegration
@@ -99,6 +106,12 @@ echo "Desktop peer edge cases"
     -cp "$test_classes:$project_dir/Desktop/build/Skiff-Peer.jar" \
     local.personal.skiff.PeerEdgeCases
 passed desktop-peer-edge-cases
+
+echo "Desktop code pairing"
+"$project_dir/Desktop/build/runtime/bin/java" \
+    -cp "$test_classes:$project_dir/Desktop/build/Skiff-Peer.jar" \
+    local.personal.skiff.CodePairingTests
+passed desktop-code-pairing
 
 echo "Swift tests"
 export SKIFF_TEST_JAVA="$java_home/bin/java"

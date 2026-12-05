@@ -47,6 +47,11 @@
     }
   },
   "dependencies": {
+    "bcprov": {
+      "version": "1.87",
+      "url": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.87/bcprov-jdk18on-1.87.jar",
+      "sha256": "12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa"
+    },
     "zxing": {
       "version": "3.5.3",
       "url": "https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar",

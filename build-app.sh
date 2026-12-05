@@ -25,7 +25,9 @@ ditto "$project_dir/Desktop/build/runtime" "$app_dir/Contents/Resources/peer-run
 ditto "$project_dir/Desktop/build/runtime-x64" "$app_dir/Contents/Resources/peer-runtime-x64"
 cp "$project_dir/Desktop/build/ZXing-LICENSE.txt" "$app_dir/Contents/Resources/ZXing-LICENSE.txt"
 cp "$project_dir/Desktop/build/ZXing-NOTICE.txt" "$app_dir/Contents/Resources/ZXing-NOTICE.txt"
+cp "$project_dir/Desktop/build/BouncyCastle-LICENSE.md" "$app_dir/Contents/Resources/BouncyCastle-LICENSE.md"
 cp "$project_dir/dist/Skiff-Android.apk" "$app_dir/Contents/Resources/Skiff-Android.apk"
+cp "$project_dir/Artwork/Skiff.icns" "$app_dir/Contents/Resources/Skiff.icns"
 cp "$tools_dir/adb" "$app_dir/Contents/Resources/platform-tools/adb"
 cp "$tools_dir/NOTICE.txt" "$app_dir/Contents/Resources/platform-tools/NOTICE.txt"
 cp "$tools_dir/source.properties" "$app_dir/Contents/Resources/platform-tools/source.properties"
@@ -37,9 +39,10 @@ cat > "$app_dir/Contents/Info.plist" <<'PLIST'
 <key>CFBundleDisplayName</key><string>Skiff</string>
 <key>CFBundleIdentifier</key><string>local.personal.Skiff</string>
 <key>CFBundleExecutable</key><string>Skiff</string>
+<key>CFBundleIconFile</key><string>Skiff.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.16.1</string>
-<key>CFBundleVersion</key><string>25</string>
+<key>CFBundleShortVersionString</key><string>0.17.0</string>
+<key>CFBundleVersion</key><string>27</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSCameraUsageDescription</key><string>Scan a Skiff pairing QR displayed on your other device.</string>
 <key>NSLocalNetworkUsageDescription</key><string>Connect to the Android, Mac or Windows device you pair on your local network to transfer files.</string>

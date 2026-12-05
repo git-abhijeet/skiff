@@ -16,7 +16,7 @@ their installed metadata before any release build.
 - Android API 35 platform revision 2 (`android-35/android.jar`).
 - Android build-tools 35.0.0 containing D8, AAPT2, zipalign and apksigner.
 - Android platform-tools 37.0.1.
-- ZXing core 3.5.3 and `org.json` 20240303.
+- ZXing core 3.5.3, `org.json` 20240303 and Bouncy Castle bcprov 1.87.
 
 ## Expected local layout
 
@@ -30,6 +30,7 @@ android-15/lib/d8.jar
 android-15/lib/apksigner.jar
 json.jar
 zxing.jar
+bcprov.jar
 platform-tools/adb
 platform-tools/NOTICE.txt
 platform-tools/source.properties

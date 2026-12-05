@@ -91,6 +91,7 @@ def verify(tools, java_home, java_mac_x64=None, java_windows_x64=None):
         fail(f"{tools / 'platform-tools/adb'} is not executable")
     verify_file(tools / "json.jar", LOCK["dependencies"]["json"]["sha256"])
     verify_file(tools / "zxing.jar", LOCK["dependencies"]["zxing"]["sha256"])
+    verify_file(tools / "bcprov.jar", LOCK["dependencies"]["bcprov"]["sha256"])
     if property_value(tools / "android-35/source.properties", "AndroidVersion.ApiLevel") != str(LOCK["android"]["api"]):
         fail("Android platform API does not match toolchain.lock.json")
     if property_value(tools / "android-35/source.properties", "Pkg.Revision") != LOCK["android"]["platformRevision"]:
@@ -169,6 +170,7 @@ def bootstrap(root, all_targets):
     platform_tools = download("platformTools", cache)
     json_jar = download("json", cache)
     zxing_jar = download("zxing", cache)
+    bcprov_jar = download("bcprov", cache)
     java_arm = download("java-mac-arm64", cache)
 
     unpack(platform, root / "android-35")
@@ -177,6 +179,7 @@ def bootstrap(root, all_targets):
     (root / "platform-tools/adb").chmod(0o755)
     shutil.copy2(json_jar, root / "json.jar")
     shutil.copy2(zxing_jar, root / "zxing.jar")
+    shutil.copy2(bcprov_jar, root / "bcprov.jar")
     unpack(java_arm, root / "jdk-mac-arm64")
     if all_targets:
         unpack(download("java-mac-x64", cache), root / "jdk-mac-x64")

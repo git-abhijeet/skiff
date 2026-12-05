@@ -13,9 +13,11 @@ platform_tools = tools_root / "platform-tools-windows"
 output = project / "dist/Skiff-Windows-x64.zip"
 
 required = [
+    project / "Artwork/Skiff.ico",
     build / "Skiff-Peer.jar",
     build / "ZXing-LICENSE.txt",
     build / "ZXing-NOTICE.txt",
+    build / "BouncyCastle-LICENSE.md",
     runtime / "bin/java.exe",
     platform_tools / "adb.exe",
     platform_tools / "AdbWinApi.dll",
@@ -28,9 +30,11 @@ for path in required:
         raise SystemExit(f"ERROR: Missing {path}. Build the target runtimes first.")
 
 files = {
+    "Skiff/Skiff.ico": project / "Artwork/Skiff.ico",
     "Skiff/Skiff-Peer.jar": build / "Skiff-Peer.jar",
     "Skiff/ZXing-LICENSE.txt": build / "ZXing-LICENSE.txt",
     "Skiff/ZXing-NOTICE.txt": build / "ZXing-NOTICE.txt",
+    "Skiff/BouncyCastle-LICENSE.md": build / "BouncyCastle-LICENSE.md",
     "Skiff/platform-tools/adb.exe": platform_tools / "adb.exe",
     "Skiff/platform-tools/AdbWinApi.dll": platform_tools / "AdbWinApi.dll",
     "Skiff/platform-tools/AdbWinUsbApi.dll": platform_tools / "AdbWinUsbApi.dll",

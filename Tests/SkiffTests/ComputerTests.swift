@@ -3,6 +3,20 @@ import Network
 @testable import Skiff
 
 final class ComputerTests: XCTestCase {
+    func testComputerCodesAcceptOnlyEightASCIIDigits() {
+        XCTAssertEqual(ComputerCode.normalize("0123 4567"), "01234567")
+        XCTAssertEqual(ComputerCode.normalize("0123-4567"), "01234567")
+        for invalid in ["", "1234567", "123456789", "abcdefgh", "１２３４５６７８", "1234\n5678"] { XCTAssertNil(ComputerCode.normalize(invalid)) }
+    }
+    func testPeerEventsHandleFragmentedAndBatchedMessages() {
+        let reader = PeerEventReader()
+        XCTAssertTrue(reader.consume(Data("{\"event\":\"appr".utf8)).isEmpty)
+        let events = reader.consume(Data("oval\",\"request\":\"first\"}\n{\"event\":\"code\"}\n".utf8))
+        XCTAssertEqual(events.count, 2)
+        XCTAssertEqual(events[0]["request"] as? String, "first")
+        XCTAssertEqual(events[1]["event"] as? String, "code")
+        XCTAssertTrue(reader.consume(Data(repeating: 65, count: 65537)).isEmpty)
+    }
     func testCableDiscoveryPublishesOnlyLinkLocalInvitation() throws {
         let token = String(repeating: "a", count: 64), pin = String(repeating: "b", count: 64)
         let wifi = "skiff://pair?host=192.168.20.49&port=45678&token=\(token)&pin=\(pin)"

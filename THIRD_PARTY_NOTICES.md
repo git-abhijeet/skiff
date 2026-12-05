@@ -31,6 +31,18 @@ alongside the desktop peer.
 
 ## Components used by the build
 
+### Bouncy Castle bcprov-jdk18on 1.87
+
+- Licence: MIT, as supplied in the artifact's `META-INF/LICENSE.md`.
+- Used for: SRP-6a authentication for temporary laptop pairing codes. It is
+  bundled in the desktop peer runtime, not in the Android APK or iPhone app.
+- Upstream: <https://www.bouncycastle.org/download/bouncy-castle-java/>
+- Artifact: <https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.87/bcprov-jdk18on-1.87.jar>
+- The dependency is checksum-pinned in `toolchain.lock.json`. The desktop build
+  retains the upstream licence in the peer JAR and copies it to
+  `BouncyCastle-LICENSE.md` beside the Windows peer and inside the Mac app's
+  Resources directory.
+
 ### ZXing Core 3.5.3
 
 - Licence: Apache License, Version 2.0.

@@ -6,6 +6,8 @@ import java.security.*;
 import java.util.*;
 import javax.net.ssl.*;
 public final class DesktopServer extends BridgeServer {
+    volatile CodePairing.Host pairing;
+    @Override void close(){CodePairing.Host active=pairing;if(active!=null)active.close();super.close();}
     DesktopServer(File root,String name,SSLContext tls,String pin,SharePermissions permissions)throws Exception{super(Arrays.asList(root.getCanonicalFile()),name,tls,pin,permissions);}
     @Override String platform(){return System.getProperty("os.name").startsWith("Windows")?"windows":"mac";}
     @Override String storageName(int index){return "Shared folder";}
