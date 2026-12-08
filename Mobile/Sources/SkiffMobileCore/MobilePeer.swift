@@ -22,7 +22,11 @@ public final class MobilePeer: @unchecked Sendable {
         var url = URLComponents()
         url.scheme = "https"; url.host = invitation.host; url.port = invitation.port
         url.path = "/v1/" + endpoint
-        if let path { url.queryItems = [URLQueryItem(name: "path", value: path)] }
+        if let path {
+            url.queryItems = [URLQueryItem(name: "path", value: path)]
+            // Hosts decode queries like Java's URLDecoder, where a literal '+' means a space.
+            url.percentEncodedQuery = url.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
         guard let address = url.url else { throw PeerError.unsafePath }
         var request = URLRequest(url: address)
         request.httpMethod = method
