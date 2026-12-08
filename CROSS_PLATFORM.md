@@ -1,8 +1,9 @@
 # Skiff — Android, Mac and Windows
 
 An iPhone **development companion**, not a public release, is described in
-[iOS/README.md](iOS/README.md). It connects as a client to Android's sharing
-session and implements both sending and receiving files. Physical iPhone
+[iOS/README.md](iOS/README.md). It connects to Android, Mac and Windows shares,
+and can also share itself (Share this iPhone) so another iPhone, Android phone or
+computer connects to it using the same protocol. Physical iPhone
 interoperability, permissions, UI and throughput remain unverified; this does
 not claim AirDrop compatibility or full phone migration.
 

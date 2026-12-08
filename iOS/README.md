@@ -34,8 +34,16 @@ Android.
 - Importing and sending keeps the user's original Files/Photos items intact.
   No remote delete operation is exposed by the iPhone app.
 
-The iPhone initiates both directions in this version. It does **not** host a
-server for Android to browse. Nearby discovery, folder-tree copies, background
+**Share this iPhone** (Connect tab) makes the iPhone a host, so another iPhone,
+an Android phone, a Mac or a Windows PC can connect to it — this is how
+iPhone-to-iPhone works. It shares Skiff's own folder (Outbox and Received) over the
+same pinned-TLS protocol as Android and computer hosts: a P-256 identity kept in the
+keychain gives a stable certificate pin, uploads are staged in hidden files,
+SHA-256 verified, resumable and never overwrite existing names, and paths are
+confined to the shared folder. "Allow others to send files here" controls uploads;
+remote deletion is never allowed. iOS pauses apps in the background, so sharing
+stops when Skiff leaves the screen; keep it open while the other device copies.
+Nearby discovery, folder-tree copies, background
 transfers, router-free Wi-Fi Direct/AirDrop interoperability, contacts, chats,
 private app data and full-device migration are not implemented. The target
 network setups are both phones on one router, iPhone joined to Android's
@@ -74,8 +82,8 @@ Version 0.2 uses the shared navy-and-electric-blue design. Connect contains QR
 and private-link pairing; Send contains Files/Photos imports and the Outbox;
 Receive contains the paired device's storage browser and destination choice;
 Saved contains received copies and native share actions. The live transfer bar
-keeps progress, speed and cancellation visible while working. iPhone hosting is
-still unavailable; this redesign does not add new transfer capabilities.
+keeps progress, speed and cancellation visible while working. The Connect tab
+also offers Share this iPhone with a pairing QR.
 
 ## App icon assets
 
