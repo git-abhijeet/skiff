@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
+import CoreImage.CIFilterBuiltins
 
 enum MobilePalette {
     static let background = Color(red: 0.031, green: 0.055, blue: 0.110)
@@ -54,7 +55,12 @@ struct MobileView: View {
         .onChange(of: photos) { items in if !items.isEmpty { model.importPhotos(items); photos = [] } }
         .onOpenURL { model.connect($0.absoluteString) }
         .onChange(of: model.info?.name) { name in if name != nil { screen = .receive } }
-        .onChange(of: scenePhase) { phase in if phase == .background && model.busy { model.cancel() } }
+        .onChange(of: scenePhase) { phase in
+            guard phase == .background else { return }
+            if model.busy { model.cancel() }
+            // iOS pauses apps in the background, so a share cannot stay reachable.
+            if !model.shareLinks.isEmpty { model.stopSharing("Sharing stopped because Skiff left the screen. Share again when you're back.") }
+        }
         .alert("Action needs attention", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
             Button("OK") { model.errorMessage = nil }
         } message: { Text(model.errorMessage ?? "") }
@@ -98,13 +104,55 @@ struct MobileView: View {
                     }.font(.callout)
                 }
             }
+            if model.info == nil { shareCard }
             card {
                 Label("Local by design", systemImage: "network").font(.headline)
                 Text("Copies are certificate-pinned and SHA-256 verified. Originals stay where they are, and existing destination names are never overwritten.").font(.callout).foregroundStyle(.secondary)
-                Text("Keep both apps open during transfers. iPhone hosting is not available in this development build.").font(.caption).foregroundStyle(.secondary)
+                Text("Keep both apps open during transfers.").font(.caption).foregroundStyle(.secondary)
             }
             Text(model.status).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
         }
+    }
+
+    private var shareCard: some View {
+        card {
+            eyebrow("02 / OR SHARE THIS IPHONE")
+            if let link = model.shareLinks.first {
+                Text("Scan this from the other device.").font(.title2.bold())
+                if let code = Self.qrCode(link) {
+                    code.resizable().interpolation(.none).scaledToFit().frame(maxWidth: 260).padding(14)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 16)).frame(maxWidth: .infinity)
+                        .accessibilityLabel("Pairing QR code")
+                }
+                Text("On another iPhone or Android phone, open Skiff and tap Scan QR to connect. It can browse Outbox and Received\(model.shareAllowsAdding ? " and send files to this iPhone" : ""). Keep Skiff open on this screen.")
+                    .font(.callout).foregroundStyle(.secondary)
+                DisclosureGroup("Pairing link for a computer") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Anyone with this link can connect while sharing is on. Share it only with your own devices.").font(.caption).foregroundStyle(.orange)
+                        ForEach(model.shareLinks, id: \.self) { value in
+                            Text(value).font(.caption2.monospaced()).textSelection(.enabled).privacySensitive()
+                            ShareLink(item: value) { Label("Share link", systemImage: "square.and.arrow.up") }.font(.caption)
+                        }
+                    }.padding(.top, 8)
+                }.font(.callout)
+                Button("Stop sharing", role: .destructive) { model.stopSharing() }.buttonStyle(.bordered).controlSize(.large)
+            } else {
+                Text("Let another device connect.").font(.title2.bold())
+                Text("For iPhone to iPhone, or when a phone or computer should pick files from this iPhone. Both devices need the same Wi-Fi, or one can join the other's hotspot.")
+                    .font(.callout).foregroundStyle(.secondary)
+                Toggle("Allow others to send files here", isOn: $model.shareAllowsAdding).font(.callout)
+                Button { model.startSharing() } label: { Label(model.sharingStarting ? "Starting…" : "Share this iPhone", systemImage: "antenna.radiowaves.left.and.right") }
+                    .buttonStyle(MobilePrimaryButton()).disabled(model.busy || model.sharingStarting)
+            }
+        }
+    }
+
+    private static func qrCode(_ text: String) -> Image? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(text.utf8); filter.correctionLevel = "M"
+        guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
+              let image = CIContext().createCGImage(output, from: output.extent) else { return nil }
+        return Image(decorative: image, scale: 1)
     }
 
     private var send: some View {

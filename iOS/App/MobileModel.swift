@@ -19,6 +19,11 @@ final class MobileModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var fraction: Double?
     @Published var speed: Double?
+    /// Pairing links while this iPhone is sharing; the first is shown as the QR.
+    @Published var shareLinks: [String] = []
+    @Published var sharingStarting = false
+    @Published var shareAllowsAdding = true
+    private var host: MobileHost?
     private var peer: MobilePeer?
     private var work: Task<Void, Never>?
     private var generation = UUID()
@@ -32,9 +37,44 @@ final class MobileModel: ObservableObject {
 
     private func refreshLocal() throws {
         imports = try ImportStore.importedFiles()
-        received = try FileManager.default.contentsOfDirectory(at: ImportStore.received, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
-            .filter { (try $0.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true }
-            .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        // Files you received, plus files another device sent to the top of this iPhone's share.
+        received = try [ImportStore.received, ImportStore.documents].flatMap {
+            try FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
+        }
+        .filter { (try $0.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true }
+        .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    /// Shares Skiff's folder (Outbox and Received) so another iPhone, Android phone or computer can connect.
+    func startSharing() {
+        guard host == nil, !sharingStarting else { return }
+        sharingStarting = true; errorMessage = nil
+        status = "Starting to share this iPhone..."
+        let permissions = MobileHost.Permissions(read: true, write: shareAllowsAdding, delete: false)
+        Task {
+            defer { sharingStarting = false }
+            do {
+                let addresses = MobileHost.localAddresses()
+                guard !addresses.isEmpty else { throw PeerError.rejected("Join Wi-Fi or turn on Personal Hotspot, then share again.") }
+                let identity = try await Task.detached { try HostIdentity.loadOrCreate() }.value
+                let started = try await MobileHost.start(sharing: ImportStore.documents, identity: identity, name: UIDevice.current.name, permissions: permissions) { [weak self] in
+                    Task { @MainActor in try? self?.refreshLocal() }
+                }
+                host = started
+                shareLinks = addresses.map { started.invitation(host: $0) }
+                UIApplication.shared.isIdleTimerDisabled = true
+                status = "Sharing this iPhone. On the other device, scan the QR. Keep Skiff open."
+            } catch {
+                errorMessage = error.localizedDescription; status = error.localizedDescription
+            }
+        }
+    }
+
+    func stopSharing(_ reason: String = "Stopped sharing. The pairing QR no longer works.") {
+        guard let active = host else { return }
+        active.stop(); host = nil; shareLinks = []
+        if !busy { UIApplication.shared.isIdleTimerDisabled = false }
+        status = reason
     }
 
     private func run(_ action: @escaping @MainActor () async throws -> Void) {
@@ -43,7 +83,7 @@ final class MobileModel: ObservableObject {
         startedAt = ProcessInfo.processInfo.systemUptime
         UIApplication.shared.isIdleTimerDisabled = true
         work = Task {
-            defer { generation = UUID(); busy = false; work = nil; UIApplication.shared.isIdleTimerDisabled = false }
+            defer { generation = UUID(); busy = false; work = nil; UIApplication.shared.isIdleTimerDisabled = self.host != nil }
             do { try await action(); try Task.checkCancellation() }
             catch is CancellationError { fraction = nil; status = "Cancelled. Originals were kept. Retry the same transfer to resume." }
             catch { fraction = nil; errorMessage = error.localizedDescription; status = error.localizedDescription }
