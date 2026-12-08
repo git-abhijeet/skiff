@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 import CoreTransferable
 import UniformTypeIdentifiers
 import SkiffMobileCore
@@ -33,7 +34,6 @@ enum ImportStore {
         defer { if access { source.stopAccessingSecurityScopedResource() } }
         let id = UUID().uuidString
         let folder = outbox.appendingPathComponent(".skiff-import-" + id, isDirectory: true)
-        let published = outbox.appendingPathComponent(id, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         do {
             var coordinationError: NSError?
@@ -52,9 +52,22 @@ enum ImportStore {
             if let coordinationError { throw coordinationError }
             guard let result else { throw PeerError.rejected("The selected file could not be imported.") }
             let staged = try result.get()
-            try FileManager.default.moveItem(at: folder, to: published)
-            return published.appendingPathComponent(staged.lastPathComponent)
-        } catch { try FileManager.default.removeItem(at: folder); throw error }
+            let published = try publish(staged)
+            try FileManager.default.removeItem(at: folder)
+            return published
+        } catch { try? FileManager.default.removeItem(at: folder); throw error }
+    }
+
+    /// Moves a staged import into the Outbox under its own name, adding " 2", " 3"… instead of overwriting.
+    private static func publish(_ staged: URL) throws -> URL {
+        let name = staged.deletingPathExtension().lastPathComponent, ext = staged.pathExtension
+        for number in 1...999 {
+            let candidate = outbox.appendingPathComponent((number == 1 ? name : "\(name) \(number)") + (ext.isEmpty ? "" : "." + ext))
+            let result = staged.path.withCString { from in candidate.path.withCString { to in renameatx_np(AT_FDCWD, from, AT_FDCWD, to, UInt32(RENAME_EXCL)) } }
+            if result == 0 { return candidate }
+            guard errno == EEXIST else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        }
+        throw PeerError.rejected("Too many files named \(staged.lastPathComponent) in the Outbox.")
     }
 
     static func importedFiles() throws -> [URL] {
